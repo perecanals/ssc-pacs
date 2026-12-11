@@ -10,6 +10,10 @@ using credentials kept in **your own `.env` file**.
 No sensitive values appear in this document — usernames, hosts, and passwords
 below are placeholders.
 
+![Getting data out](../figures/data_out.png)
+
+*Where direct access fits: select a cohort, take the manifest from the stored paths, materialize the series, analyze, and write the results back as labels. The right-hand panel names the tool for each step.*
+
 ## 1. Prerequisite: a read-only role (admin task)
 
 Database roles are separate from web-app logins (those live in the `users`

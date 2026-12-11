@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="412" viewBox="0 40 1200 412">
+<style>
+  text{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;fill:#1d2128}
+  .col{font-size:10.5px;font-weight:700;letter-spacing:1.6px;fill:#6b7380}
+  .pl{font-size:15px;font-weight:700}
+  .hd{font-size:12.5px;font-weight:700}
+  .b{font-size:11.5px}
+  .bb{font-size:11.5px;font-weight:700}
+  .s{font-size:10.5px;fill:#6b7380}
+  .lab{font-size:9.5px;fill:#6b7380}
+  .m{font-family:Menlo,ui-monospace,monospace;font-size:9.6px;fill:#1d2128}
+  .mh{font-family:Menlo,ui-monospace,monospace;font-size:11px;font-weight:700}
+  .ty{font-family:Menlo,ui-monospace,monospace;font-size:8.8px;fill:#8d97a5}
+  .d{font-size:10px;fill:#4f5a68;font-style:italic}
+  .card{fill:#fff;stroke-width:1}
+  .src{stroke:#8d97a5}.src-h{fill:#eef0f3}.src-t{fill:#4f5a68}
+  .ing{stroke:#2a5db0}.ing-h{fill:#e6edf8}.ing-t{fill:#2a5db0}
+  .sql{stroke:#9b55d0}.sql-h{fill:#f3e9fb}.sql-t{fill:#7e3bb3}
+  .arc{stroke:#e0a21f}.arc-h{fill:#fff3d6}.arc-t{fill:#9a6a12}
+  .acc{stroke:#3cb371}.acc-h{fill:#e3f4ea}.acc-t{fill:#257a4b}
+  .out{stroke:#c8504a}.out-h{fill:#f8e6e5}.out-t{fill:#a63c37}
+  .wire{fill:none;stroke:#4a5260;stroke-width:1.1}
+  .er{fill:none;stroke:#7e3bb3;stroke-width:1.1}
+  .dash{stroke-dasharray:4 3}
+</style>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#4a5260"/></marker>
+  <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#7e3bb3"/></marker>
+  <marker id="many" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L12,1 M1,6 L12,6 M1,6 L12,11 M1,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <marker id="one" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M4,1 V11 M8,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <filter id="sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1d2128" flood-opacity="0.10"/></filter>
+</defs>
+<rect y="40" width="1200" height="412" fill="#fff"/>
+<rect class="card src" x="20" y="200" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="20" y="200" width="5" height="66" rx="2.5" fill="#8d97a5"/>
+<text class="hd src-t" x="36" y="225">Raw data</text>
+<text class="lab" x="36" y="242" style="font-size:10px">DICOM exports, clinical</text>
+<text class="lab" x="36" y="255" style="font-size:10px">tables, label sheets</text>
+<rect class="card ing" x="250" y="200" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="250" y="200" width="5" height="66" rx="2.5" fill="#2a5db0"/>
+<text class="hd ing-t" x="266" y="225">Ingestion + admin</text>
+<text class="lab" x="266" y="242" style="font-size:10px">one YAML per batch;</text>
+<text class="lab" x="266" y="255" style="font-size:10px">admin scripts for the rest</text>
+<rect class="card arc" x="490" y="60" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="490" y="60" width="5" height="66" rx="2.5" fill="#e0a21f"/>
+<text class="hd arc-t" x="506" y="85">Archive volumes</text>
+<text class="lab" x="506" y="102" style="font-size:10px">one tar.zst per series,</text>
+<text class="lab" x="506" y="115" style="font-size:10px">on one or more disks</text>
+<rect class="card sql" x="490" y="200" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="490" y="200" width="5" height="66" rx="2.5" fill="#9b55d0"/>
+<text class="hd sql-t" x="506" y="225">Research database</text>
+<text class="lab" x="506" y="242" style="font-size:10px">PostgreSQL: the catalog,</text>
+<text class="lab" x="506" y="255" style="font-size:10px">headers, labels, history</text>
+<rect class="card acc" x="760" y="60" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="760" y="60" width="5" height="66" rx="2.5" fill="#3cb371"/>
+<text class="hd acc-t" x="776" y="85">Orthanc + OHIF</text>
+<text class="lab" x="776" y="102" style="font-size:10px">index and DICOMweb over</text>
+<text class="lab" x="776" y="115" style="font-size:10px">the archive; the viewer</text>
+<rect class="card acc" x="760" y="200" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="760" y="200" width="5" height="66" rx="2.5" fill="#3cb371"/>
+<text class="hd acc-t" x="776" y="225">Web app</text>
+<text class="lab" x="776" y="242" style="font-size:10px">browse, label, view;</text>
+<text class="lab" x="776" y="255" style="font-size:10px">interactive exports</text>
+<rect class="card out" x="760" y="340" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="760" y="340" width="5" height="66" rx="2.5" fill="#c8504a"/>
+<text class="hd out-t" x="776" y="365">Batch extraction</text>
+<text class="lab" x="776" y="382" style="font-size:10px">Python: read-only SQL role,</text>
+<text class="lab" x="776" y="395" style="font-size:10px">reads the archive directly</text>
+<rect class="card src" x="1000" y="200" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="1000" y="200" width="5" height="66" rx="2.5" fill="#8d97a5"/>
+<text class="hd src-t" x="1016" y="225">Researchers</text>
+<text class="lab" x="1016" y="242" style="font-size:10px">in the browser,</text>
+<text class="lab" x="1016" y="255" style="font-size:10px">through an SSH tunnel</text>
+<rect class="card out" x="1000" y="340" width="180" height="66" rx="8" filter="url(#sh)"/>
+<rect x="1000" y="340" width="5" height="66" rx="2.5" fill="#c8504a"/>
+<text class="hd out-t" x="1016" y="365">Datasets</text>
+<text class="lab" x="1016" y="382" style="font-size:10px">cohort tables, NIfTI / DICOM,</text>
+<text class="lab" x="1016" y="395" style="font-size:10px">CSV, training sets</text>
+<path class="wire" d="M200,233 H248" marker-end="url(#ar)"/>
+<path class="wire" d="M430,222 H488" marker-end="url(#ar)"/>
+<text class="lab" x="460.0" y="215" text-anchor="middle">metadata</text>
+<path class="wire" d="M340,200 V93 H488" marker-end="url(#ar)"/>
+<text class="lab" x="348" y="86">pixels</text>
+<path d="M550,200 V128" fill="none" stroke="#9b55d0" stroke-width="1.4" marker-end="url(#arP)"/>
+<text class="lab" x="558" y="156" style="fill:#7e3bb3">stored paths: every</text>
+<text class="lab" x="558" y="168" style="fill:#7e3bb3">file addressed by the catalog</text>
+<path class="wire" d="M670,93 H758" marker-end="url(#ar)"/>
+<text class="lab" x="715.0" y="86" text-anchor="middle">read-only</text>
+<path class="wire" d="M850,126 V198" marker-end="url(#ar)"/>
+<text class="lab" x="858" y="168">DICOMweb, proxied</text>
+<path class="wire" d="M670,233 H758" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text class="lab" x="678" y="226">read, write</text>
+<path class="wire" d="M998,233 H942" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<path class="wire" d="M610,266 V362 H758" marker-end="url(#ar)" style="stroke:#c8504a"/>
+<text class="lab" x="618" y="355" style="fill:#a63c37">cohort query</text>
+<path d="M670,110 H746 V228 a5,5 0 0 1 0,10 V384 H758" fill="none" stroke="#c8504a" stroke-width="1.1" marker-end="url(#ar)"/>
+<text class="lab" x="740" y="400" text-anchor="end" style="fill:#a63c37">stream tar.zst</text>
+<path class="wire" d="M940,373 H998" marker-end="url(#ar)" style="stroke:#c8504a"/>
+<path class="wire dash" d="M940,252 H970 V354 H998" marker-end="url(#ar)"/>
+<text class="lab" x="976" y="328">occasional exports</text>
+<text class="lab" x="20" y="440">Red: the batch path, used for most extraction. The web app is the interactive path. Orthanc's own index (orthanc_db) shares the PostgreSQL server.</text>
+</svg>

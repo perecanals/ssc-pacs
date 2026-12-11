@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="608" viewBox="0 28 1200 608">
+<style>
+  text{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;fill:#1d2128}
+  .col{font-size:10.5px;font-weight:700;letter-spacing:1.6px;fill:#6b7380}
+  .hd{font-size:12.5px;font-weight:700}
+  .b{font-size:11.5px}
+  .bb{font-size:11.5px;font-weight:700}
+  .s{font-size:10.5px;fill:#6b7380}
+  .lab{font-size:9.5px;fill:#6b7380}
+  .m{font-family:Menlo,ui-monospace,monospace;font-size:9.6px;fill:#1d2128}
+  .card{fill:#fff;stroke-width:1}
+  .src{stroke:#8d97a5}.src-h{fill:#eef0f3}.src-t{fill:#4f5a68}
+  .ing{stroke:#2a5db0}.ing-h{fill:#e6edf8}.ing-t{fill:#2a5db0}
+  .sql{stroke:#9b55d0}.sql-h{fill:#f3e9fb}.sql-t{fill:#7e3bb3}
+  .arc{stroke:#e0a21f}.arc-h{fill:#fff3d6}.arc-t{fill:#9a6a12}
+  .acc{stroke:#3cb371}.acc-h{fill:#e3f4ea}.acc-t{fill:#257a4b}
+  .out{stroke:#c8504a}.out-h{fill:#f8e6e5}.out-t{fill:#a63c37}
+  .chip{fill:#f3e9fb;stroke:#d9bdf0;stroke-width:.8}
+  .wire{fill:none;stroke:#4a5260;stroke-width:1.1}
+  .wireP{fill:none;stroke:#7e3bb3;stroke-width:1.8}
+  .dash{stroke-dasharray:4 3}
+</style>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#4a5260"/></marker>
+  <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#7e3bb3"/></marker>
+  <filter id="sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1d2128" flood-opacity="0.10"/></filter>
+</defs>
+<rect y="28" width="1200" height="608" fill="#fff"/>
+
+<!-- column headers -->
+<g class="col">
+  <text x="20" y="50">SOURCES</text>
+  <text x="232" y="50">INGESTION</text>
+  <text x="449" y="50">STORES</text>
+  <text x="751" y="50">ACCESS</text>
+  <text x="993" y="50">OUTPUTS</text>
+</g>
+<g stroke="#e3e6eb" stroke-width="1">
+  <line x1="20" y1="58" x2="180" y2="58"/><line x1="232" y1="58" x2="397" y2="58"/>
+  <line x1="449" y1="58" x2="699" y2="58"/><line x1="751" y1="58" x2="941" y2="58"/>
+  <line x1="993" y1="58" x2="1180" y2="58"/>
+</g>
+
+<!-- ============ SOURCES ============ -->
+<g filter="url(#sh)">
+  <rect class="card src" x="20" y="70" width="160" height="150" rx="6"/>
+  <rect class="card src" x="20" y="300" width="160" height="78" rx="6"/>
+  <rect class="card src" x="20" y="392" width="160" height="78" rx="6"/>
+</g>
+<path class="src-h" d="M26,70.5 h148 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-159 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd src-t" x="32" y="88">Imaging exports</text>
+<text class="b" x="32" y="118">per-patient DICOM</text>
+<text class="s" x="32" y="134">folders from each site</text>
+<text class="s" x="32" y="150">or trial, any structure</text>
+<text class="m" x="32" y="174" fill="#4f5a68">CT · CTA · MR · DSA</text>
+<text class="s" x="32" y="200">re-sends and corrections</text>
+<path class="src-h" d="M26,300.5 h148 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-159 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd src-t" x="32" y="318">Clinical tables</text>
+<text class="s" x="32" y="346">CSV / Excel, one table</text>
+<text class="s" x="32" y="362">per dataset</text>
+<path class="src-h" d="M26,392.5 h148 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-159 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd src-t" x="32" y="410">Label sheets</text>
+<text class="s" x="32" y="438">existing ratings, as</text>
+<text class="s" x="32" y="454">patient-level labels</text>
+
+<!-- sources -> ingestion / admin -->
+<path class="wire" d="M180,140 H230" marker-end="url(#ar)"/>
+<path class="wire" d="M180,339 H230" marker-end="url(#ar)"/>
+<path class="wire" d="M180,431 H230" marker-end="url(#ar)"/>
+
+<!-- ============ INGESTION ============ -->
+<g filter="url(#sh)">
+  <rect class="card ing" x="232" y="70" width="165" height="250" rx="6"/>
+  <rect class="card ing" x="232" y="334" width="165" height="136" rx="6"/>
+</g>
+<path class="ing-h" d="M238,70.5 h153 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-164 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd ing-t" x="244" y="88">Ingestion protocol</text>
+<line x1="250" y1="122" x2="250" y2="284" stroke="#b9cbe9" stroke-width="1.2"/>
+<circle cx="250" cy="122" r="8" fill="#2a5db0"/><text x="250" y="125.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">1</text><text class="bb" x="265" y="126" style="font-size:10.8px">Discover by UID</text><circle cx="250" cy="149" r="8" fill="#2a5db0"/><text x="250" y="152.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">2</text><text class="bb" x="265" y="153" style="font-size:10.8px">Group, resolve owner</text><circle cx="250" cy="176" r="8" fill="#2a5db0"/><text x="250" y="179.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">3</text><text class="bb" x="265" y="180" style="font-size:10.8px">Filter vs. catalog</text><circle cx="250" cy="203" r="8" fill="#2a5db0"/><text x="250" y="206.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">4</text><text class="bb" x="265" y="207" style="font-size:10.8px">Copy + anonymize</text><circle cx="250" cy="230" r="8" fill="#2a5db0"/><text x="250" y="233.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">5</text><text class="bb" x="265" y="234" style="font-size:10.8px">Compress + verify</text><circle cx="250" cy="257" r="8" fill="#2a5db0"/><text x="250" y="260.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">6</text><text class="bb" x="265" y="261" style="font-size:10.8px">Upsert (1 transaction)</text><circle cx="250" cy="284" r="8" fill="#2a5db0"/><text x="250" y="287.5" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#fff">7</text><text class="bb" x="265" y="288" style="font-size:10.8px">Register + sync</text>
+<text class="s" x="244" y="306">one YAML per batch</text>
+<path class="ing-h" d="M238,334.5 h153 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-164 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd ing-t" x="244" y="352">Admin scripts</text>
+<text class="m" x="244" y="378">manage_datasets</text><text class="lab" x="244" y="390">datasets, import-clinical</text>
+<text class="m" x="244" y="408">bulk_set_label_values</text><text class="lab" x="244" y="420">labels from a sheet</text>
+<text class="m" x="244" y="438">link_patients</text><text class="lab" x="244" y="450">one person, many enrollments</text>
+
+<!-- ingestion -> stores -->
+<path class="wire" d="M397,160 H447" marker-end="url(#ar)"/>
+<text class="lab" x="423" y="153" text-anchor="middle">metadata</text>
+<path class="wire" d="M397,300 H425 V400 H447" marker-end="url(#ar)"/>
+<text class="lab" x="437" y="415" text-anchor="middle">pixels</text>
+<path class="wire" d="M397,380 H419 a6,6 0 0 1 12,0 H437 V285 H447" marker-end="url(#ar)"/>
+
+<!-- ============ STORES ============ -->
+<g filter="url(#sh)">
+  <rect class="card sql" x="449" y="70" width="250" height="230" rx="6"/>
+  <rect class="card arc" x="449" y="320" width="250" height="150" rx="6"/>
+</g>
+<!-- SQL catalog -->
+<path class="sql-h" d="M455,70.5 h238 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-249 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd sql-t" x="461" y="88">SQL catalog · PostgreSQL</text>
+<g transform="translate(672,77)" fill="none" stroke="#7e3bb3" stroke-width="1">
+  <ellipse cx="7" cy="2.5" rx="7" ry="2.5"/><path d="M0,2.5 v8 a7,2.5 0 0 0 14,0 v-8"/><path d="M0,6.5 a7,2.5 0 0 0 14,0"/>
+</g>
+<text class="m" x="461" y="117" font-weight="700" fill="#7e3bb3">research DB</text>
+<text class="lab" x="535" y="117">spine, headers, labels, audit</text>
+<g>
+  <rect class="chip" x="461" y="125" width="52" height="18" rx="4"/><text class="m" x="467" y="137.5">dataset</text>
+  <rect class="chip" x="518" y="125" width="52" height="18" rx="4"/><text class="m" x="524" y="137.5">patient</text>
+  <rect class="chip" x="575" y="125" width="78" height="18" rx="4"/><text class="m" x="581" y="137.5">image_study</text>
+  <rect class="chip" x="461" y="149" width="84" height="18" rx="4"/><text class="m" x="467" y="161.5">image_series</text>
+  <rect class="chip" x="550" y="149" width="114" height="18" rx="4"/><text class="m" x="556" y="161.5">series_dicom_tags</text>
+  <rect class="chip" x="461" y="173" width="78" height="18" rx="4"/><text class="m" x="467" y="185.5">annotations</text>
+  <rect class="chip" x="544" y="173" width="114" height="18" rx="4"/><text class="m" x="550" y="185.5">label_definitions</text>
+  <rect class="chip" x="461" y="197" width="126" height="18" rx="4"/><text class="m" x="467" y="209.5">annotations_history</text>
+  <rect class="chip" x="592" y="197" width="72" height="18" rx="4"/><text class="m" x="598" y="209.5">*_labelled</text>
+  <rect class="chip" x="461" y="221" width="108" height="18" rx="4"/><text class="m" x="467" y="233.5">*_clinical_data</text>
+  <rect class="chip" x="574" y="221" width="114" height="18" rx="4"/><text class="m" x="580" y="233.5">series_cache_state</text>
+</g>
+<line x1="461" y1="251" x2="687" y2="251" stroke="#ece3f5"/>
+<text class="m" x="461" y="271" font-weight="700" fill="#7e3bb3">orthanc_db</text>
+<text class="lab" x="530" y="271">Orthanc's index: file paths, tags</text>
+
+<!-- Archive -->
+<path class="arc-h" d="M455,320.5 h238 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-249 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd arc-t" x="461" y="338">Archive · canonical pixels</text>
+<g>
+  <g fill="#fff3d6" stroke="#e0a21f" stroke-width="1">
+    <rect x="461" y="358" width="62" height="30" rx="4"/>
+    <rect x="531" y="358" width="62" height="30" rx="4"/>
+    <rect x="625" y="358" width="62" height="30" rx="4"/>
+  </g>
+  <g fill="#e0a21f"><circle cx="513" cy="381" r="2"/><circle cx="583" cy="381" r="2"/><circle cx="677" cy="381" r="2"/></g>
+  <text class="m" x="469" y="377">disk1</text><text class="m" x="539" y="377">disk2</text><text class="m" x="633" y="377">diskN</text>
+  <text class="hd" x="609" y="378" text-anchor="middle" fill="#9a6a12">…</text>
+</g>
+<text class="b" x="461" y="412">one <tspan font-family="Menlo,monospace" font-size="10.5">.tar.zst</tspan> per series, zstd 6</text>
+<text class="s" x="461" y="430">decompressed on demand (hot cache)</text>
+<text class="s" x="461" y="446">same layout on every volume</text>
+<text class="bb" x="461" y="462" style="fill:#9a6a12">−60% storage · 100× fewer files</text>
+
+<!-- stores -> access -->
+<path class="wire" d="M699,120 H749" marker-end="url(#ar)"/>
+<text class="lab" x="725" y="113" text-anchor="middle">metadata</text>
+<path class="wireP" d="M751,200 H701" marker-end="url(#arP)"/>
+<text class="lab" x="725" y="193" text-anchor="middle" style="fill:#7e3bb3;font-weight:700">labels</text>
+
+<path class="wire" d="M699,400 H749" marker-end="url(#ar)"/>
+<text class="lab" x="725" y="393" text-anchor="middle">read-only</text>
+
+<!-- ============ ACCESS ============ -->
+<g filter="url(#sh)">
+  <rect class="card acc" x="751" y="70" width="190" height="180" rx="6"/>
+  <rect class="card acc" x="751" y="290" width="190" height="180" rx="6"/>
+</g>
+<path class="acc-h" d="M757,70.5 h178 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-189 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd acc-t" x="763" y="88">Web app</text>
+<text class="lab" x="935" y="88" text-anchor="end">FastAPI + React</text>
+<text class="bb" x="763" y="118">patient → study → series</text>
+<text class="s" x="763" y="133">browse, filter, view in place</text>
+<text class="bb" x="763" y="157">labels in the table</text>
+<text class="s" x="763" y="172">3 levels, audit trail</text>
+<text class="bb" x="763" y="196">access control</text>
+<text class="s" x="763" y="211">datasets granted per user</text>
+<text class="s" x="763" y="226">edit policy per label</text>
+
+<path class="acc-h" d="M757,290.5 h178 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-189 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd acc-t" x="763" y="308">Orthanc + OHIF</text>
+<text class="lab" x="935" y="308" text-anchor="end">Docker</text>
+<text class="bb" x="763" y="338">index over the archive</text>
+<text class="s" x="763" y="353">patched folder indexer</text>
+<text class="bb" x="763" y="377">DICOMweb + viewer</text>
+<text class="s" x="763" y="392">OHIF, Orthanc Explorer 2</text>
+<text class="bb" x="763" y="416">reports as DICOM</text>
+<text class="s" x="763" y="431">SR / SEG, saver recorded</text>
+
+<!-- orthanc -> web app (proxied) -->
+<path class="wire" d="M806,290 V252" marker-end="url(#ar)"/>
+<text class="lab" x="800" y="285" text-anchor="end">DICOMweb</text>
+
+<!-- SQL -> direct SQL (hop over the vertical connector) -->
+<path class="wire" d="M699,270 H800 a6,6 0 0 1 12,0 H991" marker-end="url(#ar)"/>
+<text class="lab" x="967" y="263" text-anchor="middle">read-only</text>
+
+<!-- access -> outputs -->
+<path class="wire" d="M941,125 H991" marker-end="url(#ar)"/>
+<text class="lab" x="967" y="118" text-anchor="middle">query</text>
+<path class="wire" d="M941,221 H991" marker-end="url(#ar)"/>
+<text class="lab" x="967" y="214" text-anchor="middle">files</text>
+
+<!-- ============ OUTPUTS ============ -->
+<g filter="url(#sh)">
+  <rect class="card out" x="993" y="70" width="187" height="110" rx="6"/>
+  <rect class="card out" x="993" y="192" width="187" height="58" rx="6"/>
+  <rect class="card out" x="993" y="258" width="187" height="62" rx="6"/>
+  <rect x="993" y="360" width="187" height="110" rx="6" fill="#f8e6e5" stroke="#c8504a" stroke-width="1.6"/>
+</g>
+<path class="out-h" d="M999,70.5 h175 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-186 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd out-t" x="1005" y="88">Data Exports</text>
+<text class="s" x="1005" y="116">query builder or raw SQL</text>
+<text class="s" x="1005" y="132">→ CSV / XLSX, in background</text>
+<text class="s" x="1005" y="148">saved reports, export history</text>
+<text class="s" x="1005" y="164">scoped to the user's datasets</text>
+
+<path class="out-h" d="M999,192.5 h175 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-186 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd out-t" x="1005" y="210">Downloads</text>
+<text class="s" x="1005" y="238">DICOM ZIP · NIfTI</text>
+
+<path class="out-h" d="M999,258.5 h175 a5.5,5.5 0 0 1 5.5,5.5 v20.5 h-186 v-20.5 a5.5,5.5 0 0 1 5.5,-5.5z"/>
+<text class="hd out-t" x="1005" y="276">Direct SQL</text>
+<text class="s" x="1005" y="304">read-only roles, Python</text>
+
+<text class="hd out-t" x="1005" y="388">Analysis and ML</text>
+<text class="b" x="1005" y="412">cohort query → manifest</text>
+<text class="b" x="1005" y="429">→ training shards → model</text>
+<text class="s" x="1005" y="452">results return as labels</text>
+
+<!-- outputs gather into ML -->
+<path class="wire" d="M1180,125 H1191 V415 H1182" marker-end="url(#ar)"/>
+<path class="wire" d="M1180,221 H1191"/>
+<path class="wire" d="M1180,289 H1191"/>
+
+<!-- ============ OPERATIONS BAND ============ -->
+<rect x="20" y="496" width="1160" height="102" rx="6" fill="#f6f7f9" stroke="#d4d8de"/>
+<text class="col" x="36" y="518">OPERATIONS, ACROSS EVERY LAYER</text>
+<g>
+  <text class="bb" x="36" y="546">Backups</text>
+  <text class="s" x="36" y="562">daily pg_dump, volume snapshot</text>
+  <text class="s" x="36" y="577">encrypted restic over SFTP</text>
+
+  <text class="bb" x="230" y="546">Integrity</text>
+  <text class="s" x="230" y="562">reconcile catalog ↔ index ↔ disk</text>
+  <text class="s" x="230" y="577">path and series audits</text>
+
+  <text class="bb" x="424" y="546">Schema</text>
+  <text class="s" x="424" y="562">Alembic migrations,</text>
+  <text class="s" x="424" y="577">applied at startup</text>
+
+  <text class="bb" x="618" y="546">Observability</text>
+  <text class="s" x="618" y="562">JSON logs, health probe</text>
+  <text class="s" x="618" y="577">Prometheus + Grafana</text>
+
+  <text class="bb" x="812" y="546">Security</text>
+  <text class="s" x="812" y="562">bcrypt users, JWT sessions</text>
+  <text class="s" x="812" y="577">secret rotation tools</text>
+
+  <text class="bb" x="1006" y="546">Deployment</text>
+  <text class="s" x="1006" y="562">systemd services (Linux)</text>
+  <text class="s" x="1006" y="577">Orthanc image pinned</text>
+</g>
+<g stroke="#dfe2e7"><line x1="216" y1="534" x2="216" y2="584"/><line x1="410" y1="534" x2="410" y2="584"/><line x1="604" y1="534" x2="604" y2="584"/><line x1="798" y1="534" x2="798" y2="584"/><line x1="992" y1="534" x2="992" y2="584"/></g>
+
+<text class="lab" x="20" y="622">Purple: labels are written in one place, the annotations table, whether from the web app or from the admin scripts.</text>
+</svg>

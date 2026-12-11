@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 20 1200 580">
+<style>
+  text{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;fill:#1d2128}
+  .col{font-size:10.5px;font-weight:700;letter-spacing:1.6px;fill:#6b7380}
+  .pl{font-size:15px;font-weight:700}
+  .hd{font-size:12.5px;font-weight:700}
+  .b{font-size:11.5px}
+  .bb{font-size:11.5px;font-weight:700}
+  .s{font-size:10.5px;fill:#6b7380}
+  .lab{font-size:9.5px;fill:#6b7380}
+  .m{font-family:Menlo,ui-monospace,monospace;font-size:9.6px;fill:#1d2128}
+  .mh{font-family:Menlo,ui-monospace,monospace;font-size:11px;font-weight:700}
+  .ty{font-family:Menlo,ui-monospace,monospace;font-size:8.8px;fill:#8d97a5}
+  .d{font-size:10px;fill:#4f5a68;font-style:italic}
+  .card{fill:#fff;stroke-width:1}
+  .src{stroke:#8d97a5}.src-h{fill:#eef0f3}.src-t{fill:#4f5a68}
+  .ing{stroke:#2a5db0}.ing-h{fill:#e6edf8}.ing-t{fill:#2a5db0}
+  .sql{stroke:#9b55d0}.sql-h{fill:#f3e9fb}.sql-t{fill:#7e3bb3}
+  .arc{stroke:#e0a21f}.arc-h{fill:#fff3d6}.arc-t{fill:#9a6a12}
+  .acc{stroke:#3cb371}.acc-h{fill:#e3f4ea}.acc-t{fill:#257a4b}
+  .out{stroke:#c8504a}.out-h{fill:#f8e6e5}.out-t{fill:#a63c37}
+  .wire{fill:none;stroke:#4a5260;stroke-width:1.1}
+  .er{fill:none;stroke:#7e3bb3;stroke-width:1.1}
+  .dash{stroke-dasharray:4 3}
+</style>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#4a5260"/></marker>
+  <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#7e3bb3"/></marker>
+  <marker id="many" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L12,1 M1,6 L12,6 M1,6 L12,11 M1,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <marker id="one" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M4,1 V11 M8,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <filter id="sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1d2128" flood-opacity="0.10"/></filter>
+</defs>
+<rect y="20" width="1200" height="580" fill="#fff"/>
+<rect x="19" y="39" width="862" height="542.5281690140845" rx="4" fill="#fff" stroke="#d4d8de" filter="url(#sh)"/>
+<image href="web_app_screenshot.jpg" x="20" y="40" width="860" height="540.5" preserveAspectRatio="xMidYMid meet"/>
+<circle cx="124.3" cy="93.6" r="11" fill="#c8504a" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+<text x="124.3" y="97.6" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">1</text>
+<circle cx="127.1" cy="158.9" r="11" fill="#c8504a" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+<text x="127.1" y="162.9" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">2</text>
+<circle cx="124.3" cy="208.9" r="11" fill="#c8504a" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+<text x="124.3" y="212.9" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">3</text>
+<circle cx="837.9" cy="100.0" r="11" fill="#c8504a" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+<text x="837.9" y="104.0" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">4</text>
+<circle cx="872.1" cy="210.7" r="11" fill="#c8504a" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+<text x="872.1" y="214.7" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">5</text>
+<circle cx="248.6" cy="296.4" r="11" fill="#c8504a" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+<text x="248.6" y="300.4" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">6</text>
+<text class="col" x="910" y="52">THE WEB APP</text>
+<line x1="910" y1="60" x2="1180" y2="60" stroke="#e3e6eb"/>
+<circle cx="919" cy="84" r="9" fill="#c8504a"/>
+<text x="919" y="88" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">1</text>
+<text class="bb" x="936" y="88">Dataset and batch filters</text>
+<text class="lab" x="936" y="104">each user sees only the datasets</text>
+<text class="lab" x="936" y="117">granted to them</text>
+<circle cx="919" cy="160" r="9" fill="#c8504a"/>
+<text x="919" y="164" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">2</text>
+<text class="bb" x="936" y="164">Automatic classification</text>
+<text class="lab" x="936" y="180">series type and timepoint, machine-</text>
+<text class="lab" x="936" y="193">derived at ingestion, read-only</text>
+<circle cx="919" cy="236" r="9" fill="#c8504a"/>
+<text x="919" y="240" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">3</text>
+<text class="bb" x="936" y="240">Annotation labels</text>
+<text class="lab" x="936" y="256">grouped by instrument, with counts;</text>
+<text class="lab" x="936" y="269">one click filters the table</text>
+<circle cx="919" cy="312" r="9" fill="#c8504a"/>
+<text x="919" y="316" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">4</text>
+<text class="bb" x="936" y="316">Patient → study → series</text>
+<text class="lab" x="936" y="332">one table, label columns editable</text>
+<text class="lab" x="936" y="345">in place, filters per column</text>
+<circle cx="919" cy="388" r="9" fill="#c8504a"/>
+<text x="919" y="392" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">5</text>
+<text class="bb" x="936" y="392">Decompress on demand</text>
+<text class="lab" x="936" y="408">cold series warm from the archive;</text>
+<text class="lab" x="936" y="421">the row shows when it is ready</text>
+<circle cx="919" cy="464" r="9" fill="#c8504a"/>
+<text x="919" y="468" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">6</text>
+<text class="bb" x="936" y="468">OHIF in the pane</text>
+<text class="lab" x="936" y="484">the selected series, beside the</text>
+<text class="lab" x="936" y="497">table: label while you look</text>
+<text class="lab" x="910" y="548">Screenshot of the deployed system,</text>
+<text class="lab" x="910" y="561">research data already de-identified.</text>
+</svg>

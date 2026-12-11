@@ -7,6 +7,10 @@ This PACS stack uses **one PostgreSQL server** but **two logical databases** wit
 - **`orthanc_db`**: Orthanc’s internal index database (managed by Orthanc’s PostgreSQL plugin).
 - **`stanford-stroke`**: Research / application database used by the web app and helper scripts.
 
+![Data model](../figures/data_model.png)
+
+*The `stanford-stroke` catalog, abridged: the imaging spine (`dataset` → `patient` → `image_study` → `image_series`), the per-series and shared-imaging tables, and the label system. The left bar says who writes each table. The panel shows the four design rules, and a cohort selected in one query.*
+
 ---
 
 ## `orthanc_db` (Orthanc index DB)

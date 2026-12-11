@@ -80,6 +80,10 @@ At runtime:
 
 The current Navigator UI is organized into four main areas.
 
+![Web app](../figures/web_app.png)
+
+*The Navigator: filters and annotation labels on the left, the patient → study → series table with label columns, and OHIF in the preview pane with decompression on demand.*
+
 ### 4.1 Top bar
 
 The top bar contains:

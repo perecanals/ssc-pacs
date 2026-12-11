@@ -16,6 +16,10 @@ working set stays small even as the total archive grows without bound.
 
 ---
 
+![Storage](../figures/storage.png)
+
+*a. One layout on every root. b. The life cycle of a series: the index stays fixed while the files come and go. c. Archive volumes and what is backed up.*
+
 ## The mental model
 
 Orthanc is an index + viewer over a DICOM tree it does **not own**. Its main

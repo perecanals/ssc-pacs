@@ -2,6 +2,10 @@
 
 A self-hosted research PACS for stroke imaging: DICOM storage compatible with compressed cold storage (decompressed on demand and kept as a warm cache) and viewing (Orthanc + OHIF) paired with a web application for browsing studies against research metadata and annotating them at the patient, study, and series level.
 
+![Architecture](docs/figures/architecture.png)
+
+More diagrams (components, data model, storage, ingestion, getting data out, the web app): [`docs/figures/`](docs/figures/README.md).
+
 ## What's in the repo
 
 | Path | What it is |

@@ -7,6 +7,7 @@ One **Orthanc** container (`ssc-orthanc`), one native-host **Web App** service o
 | Topic | Doc |
 |--------|-----|
 | **End-to-end system overview (start here)** | [`reference/system_overview.md`](reference/system_overview.md) |
+| Diagrams of the whole system (architecture, components, data model, storage, ingestion, data out, UI) and how to rebuild them | [`figures/README.md`](figures/README.md) |
 | Architecture / data flow | [`reference/architecture.md`](reference/architecture.md) |
 | Runtime, config files, ports, scripts | [`reference/runtime_and_config.md`](reference/runtime_and_config.md) |
 | **Config sources of truth + sync points (deploy map)** | [`reference/configuration_sources.md`](reference/configuration_sources.md) |

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="374" viewBox="0 28 1200 374">
+<style>
+  text{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;fill:#1d2128}
+  .col{font-size:10.5px;font-weight:700;letter-spacing:1.6px;fill:#6b7380}
+  .pl{font-size:15px;font-weight:700}
+  .hd{font-size:12.5px;font-weight:700}
+  .b{font-size:11.5px}
+  .bb{font-size:11.5px;font-weight:700}
+  .s{font-size:10.5px;fill:#6b7380}
+  .lab{font-size:9.5px;fill:#6b7380}
+  .m{font-family:Menlo,ui-monospace,monospace;font-size:9.6px;fill:#1d2128}
+  .mh{font-family:Menlo,ui-monospace,monospace;font-size:11px;font-weight:700}
+  .ty{font-family:Menlo,ui-monospace,monospace;font-size:8.8px;fill:#8d97a5}
+  .d{font-size:10px;fill:#4f5a68;font-style:italic}
+  .card{fill:#fff;stroke-width:1}
+  .src{stroke:#8d97a5}.src-h{fill:#eef0f3}.src-t{fill:#4f5a68}
+  .ing{stroke:#2a5db0}.ing-h{fill:#e6edf8}.ing-t{fill:#2a5db0}
+  .sql{stroke:#9b55d0}.sql-h{fill:#f3e9fb}.sql-t{fill:#7e3bb3}
+  .arc{stroke:#e0a21f}.arc-h{fill:#fff3d6}.arc-t{fill:#9a6a12}
+  .acc{stroke:#3cb371}.acc-h{fill:#e3f4ea}.acc-t{fill:#257a4b}
+  .out{stroke:#c8504a}.out-h{fill:#f8e6e5}.out-t{fill:#a63c37}
+  .wire{fill:none;stroke:#4a5260;stroke-width:1.1}
+  .er{fill:none;stroke:#7e3bb3;stroke-width:1.1}
+  .dash{stroke-dasharray:4 3}
+</style>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#4a5260"/></marker>
+  <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#7e3bb3"/></marker>
+  <marker id="many" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L12,1 M1,6 L12,6 M1,6 L12,11 M1,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <marker id="one" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M4,1 V11 M8,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <filter id="sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1d2128" flood-opacity="0.10"/></filter>
+</defs>
+<rect y="28" width="1200" height="374" fill="#fff"/>
+<text class="col" x="20" y="50">ONE BATCH = ONE YAML; EACH CASE RUNS THE SEVEN STAGES</text>
+<line x1="20" y1="58" x2="1180" y2="58" stroke="#e3e6eb"/>
+<rect x="20" y="74" width="336" height="34" rx="6" fill="#eef0f3" stroke="#8d97a5"/>
+<text class="m" x="32" y="95" style="font-size:10px">src_dir · dataset · import_label · archive_volume</text>
+<text class="lab" x="368" y="95">per-patient folders in, catalog rows and archives out</text>
+<rect x="14" y="122" width="1172" height="214" rx="10" fill="#f4f7fc" stroke="#c9d6ee" stroke-dasharray="5 4"/>
+<text class="lab" x="28" y="140" style="fill:#2a5db0">per case: a failure is logged as JSON and stops that case only; an interrupted run resumes</text>
+<rect x="22.0" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="42.0" cy="176" r="10" fill="#2a5db0"/>
+<text x="42.0" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">1</text>
+<text class="hd ing-t" x="59.0" y="180.5">Discover</text>
+<text class="lab" x="34.0" y="208" style="font-size:10px">reads every header and</text>
+<text class="lab" x="34.0" y="223" style="font-size:10px">buckets files by</text>
+<text class="lab" x="34.0" y="238" style="font-size:10px">SeriesInstanceUID,</text>
+<text class="lab" x="34.0" y="253" style="font-size:10px">not by folder</text>
+<line x1="32.0" y1="276" x2="164.0" y2="276" stroke="#e6edf8"/>
+<path d="M35.0,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="50.0" y="300" style="font-size:10px">split and merged folders</text>
+<path d="M176.0,237 l8.33,0" class="wire" marker-end="url(#ar)"/>
+<rect x="187.33" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="207.33" cy="176" r="10" fill="#2a5db0"/>
+<text x="207.33" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">2</text>
+<text class="hd ing-t" x="224.33" y="180.5">Own</text>
+<text class="lab" x="199.33" y="208" style="font-size:10px">groups series into studies;</text>
+<text class="lab" x="199.33" y="223" style="font-size:10px">owner = enrollment;</text>
+<text class="lab" x="199.33" y="238" style="font-size:10px">same person re-sending</text>
+<text class="lab" x="199.33" y="253" style="font-size:10px">→ member of the study</text>
+<line x1="197.33" y1="276" x2="329.33000000000004" y2="276" stroke="#e6edf8"/>
+<path d="M200.33,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="215.33" y="300" style="font-size:10px">another person: refused</text>
+<path d="M341.33000000000004,237 l8.33,0" class="wire" marker-end="url(#ar)"/>
+<rect x="352.66" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="372.66" cy="176" r="10" fill="#2a5db0"/>
+<text x="372.66" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">3</text>
+<text class="hd ing-t" x="389.66" y="180.5">Filter</text>
+<text class="lab" x="364.66" y="208" style="font-size:10px">append: skip series</text>
+<text class="lab" x="364.66" y="223" style="font-size:10px">already stored (UID and</text>
+<text class="lab" x="364.66" y="238" style="font-size:10px">slice count); overwrite:</text>
+<text class="lab" x="364.66" y="253" style="font-size:10px">replace the study</text>
+<line x1="362.66" y1="276" x2="494.66" y2="276" stroke="#e6edf8"/>
+<path d="M365.66,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="380.66" y="300" style="font-size:10px">idempotent re-runs</text>
+<path d="M506.66,237 l8.33,0" class="wire" marker-end="url(#ar)"/>
+<rect x="517.99" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="537.99" cy="176" r="10" fill="#2a5db0"/>
+<text x="537.99" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">4</text>
+<text class="hd ing-t" x="554.99" y="180.5">Copy</text>
+<text class="lab" x="529.99" y="208" style="font-size:10px">into slug / patient /</text>
+<text class="lab" x="529.99" y="223" style="font-size:10px">study / series / UID;</text>
+<text class="lab" x="529.99" y="238" style="font-size:10px">optional anonymization;</text>
+<text class="lab" x="529.99" y="253" style="font-size:10px">name clashes renamed</text>
+<line x1="527.99" y1="276" x2="659.99" y2="276" stroke="#e6edf8"/>
+<path d="M530.99,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="545.99" y="300" style="font-size:10px">nothing overwritten</text>
+<path d="M671.99,237 l8.33,0" class="wire" marker-end="url(#ar)"/>
+<rect x="683.32" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="703.32" cy="176" r="10" fill="#2a5db0"/>
+<text x="703.32" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">5</text>
+<text class="hd ing-t" x="720.32" y="180.5">Compress</text>
+<text class="lab" x="695.32" y="208" style="font-size:10px">one tar.zst per series</text>
+<text class="lab" x="695.32" y="223" style="font-size:10px">on the study's disk:</text>
+<text class="lab" x="695.32" y="238" style="font-size:10px">built as .tmp, compared</text>
+<text class="lab" x="695.32" y="253" style="font-size:10px">byte for byte, renamed</text>
+<line x1="693.32" y1="276" x2="825.32" y2="276" stroke="#e6edf8"/>
+<path d="M696.32,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="711.32" y="300" style="font-size:10px">atomic, retriable</text>
+<path d="M837.32,237 l8.33,0" class="wire" marker-end="url(#ar)"/>
+<rect x="848.6500000000001" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="868.6500000000001" cy="176" r="10" fill="#2a5db0"/>
+<text x="868.6500000000001" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">6</text>
+<text class="hd ing-t" x="885.6500000000001" y="180.5">Upsert</text>
+<text class="lab" x="860.6500000000001" y="208" style="font-size:10px">series, study, patient</text>
+<text class="lab" x="860.6500000000001" y="223" style="font-size:10px">and every DICOM header</text>
+<text class="lab" x="860.6500000000001" y="238" style="font-size:10px">(JSONB); ranks and</text>
+<text class="lab" x="860.6500000000001" y="253" style="font-size:10px">timepoints recomputed</text>
+<line x1="858.6500000000001" y1="276" x2="990.6500000000001" y2="276" stroke="#e6edf8"/>
+<path d="M861.6500000000001,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="876.6500000000001" y="300" style="font-size:10px">one transaction</text>
+<path d="M1002.6500000000001,237 l8.33,0" class="wire" marker-end="url(#ar)"/>
+<rect x="1013.98" y="154" width="152" height="166" rx="6" fill="#fff" stroke="#2a5db0" filter="url(#sh)"/>
+<circle cx="1033.98" cy="176" r="10" fill="#2a5db0"/>
+<text x="1033.98" y="180" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff">7</text>
+<text class="hd ing-t" x="1050.98" y="180.5">Register</text>
+<text class="lab" x="1025.98" y="208" style="font-size:10px">index scan per case;</text>
+<text class="lab" x="1025.98" y="223" style="font-size:10px">label mirrors synced;</text>
+<text class="lab" x="1025.98" y="238" style="font-size:10px">source deleted only</text>
+<text class="lab" x="1025.98" y="253" style="font-size:10px">after a byte check</text>
+<line x1="1023.98" y1="276" x2="1155.98" y2="276" stroke="#e6edf8"/>
+<path d="M1026.98,296 l3.5,3.5 l6.5,-7" fill="none" stroke="#3cb371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="bb" x="1041.98" y="300" style="font-size:10px">sanity pass at the end</text>
+<text class="col" x="20" y="366">WRITES</text>
+<rect x="96" y="350" width="252" height="34" rx="17" fill="#f3e9fb" stroke="#9b55d0"/>
+<text class="mh" x="112" y="371" style="fill:#7e3bb3;font-size:10.5px">research DB</text>
+<text class="lab" x="194.6" y="371">image_* · patient · tags</text>
+<rect x="368" y="350" width="252" height="34" rx="17" fill="#fff3d6" stroke="#e0a21f"/>
+<text class="mh" x="384" y="371" style="fill:#9a6a12;font-size:10.5px">archive volume</text>
+<text class="lab" x="486.4" y="371">one .tar.zst per series</text>
+<rect x="640" y="350" width="252" height="34" rx="17" fill="#e3f4ea" stroke="#3cb371"/>
+<text class="mh" x="656" y="371" style="fill:#257a4b;font-size:10.5px">Orthanc index</text>
+<text class="lab" x="751.8" y="371">viewable in OHIF at once</text>
+<rect x="912" y="350" width="252" height="34" rx="17" fill="#eef0f3" stroke="#8d97a5"/>
+<text class="mh" x="928" y="371" style="fill:#4f5a68;font-size:10.5px">run logs</text>
+<text class="lab" x="990.8" y="371">errors and failures as JSON</text>
+</svg>

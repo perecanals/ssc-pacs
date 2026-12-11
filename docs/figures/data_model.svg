@@ -1,0 +1,386 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="862" viewBox="0 28 1200 862">
+<style>
+  text{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;fill:#1d2128}
+  .col{font-size:10.5px;font-weight:700;letter-spacing:1.6px;fill:#6b7380}
+  .pl{font-size:15px;font-weight:700}
+  .hd{font-size:12.5px;font-weight:700}
+  .b{font-size:11.5px}
+  .bb{font-size:11.5px;font-weight:700}
+  .s{font-size:10.5px;fill:#6b7380}
+  .lab{font-size:9.5px;fill:#6b7380}
+  .m{font-family:Menlo,ui-monospace,monospace;font-size:9.6px;fill:#1d2128}
+  .mh{font-family:Menlo,ui-monospace,monospace;font-size:11px;font-weight:700}
+  .ty{font-family:Menlo,ui-monospace,monospace;font-size:8.8px;fill:#8d97a5}
+  .d{font-size:10px;fill:#4f5a68;font-style:italic}
+  .card{fill:#fff;stroke-width:1}
+  .src{stroke:#8d97a5}.src-h{fill:#eef0f3}.src-t{fill:#4f5a68}
+  .ing{stroke:#2a5db0}.ing-h{fill:#e6edf8}.ing-t{fill:#2a5db0}
+  .sql{stroke:#9b55d0}.sql-h{fill:#f3e9fb}.sql-t{fill:#7e3bb3}
+  .arc{stroke:#e0a21f}.arc-h{fill:#fff3d6}.arc-t{fill:#9a6a12}
+  .acc{stroke:#3cb371}.acc-h{fill:#e3f4ea}.acc-t{fill:#257a4b}
+  .out{stroke:#c8504a}.out-h{fill:#f8e6e5}.out-t{fill:#a63c37}
+  .wire{fill:none;stroke:#4a5260;stroke-width:1.1}
+  .er{fill:none;stroke:#7e3bb3;stroke-width:1.1}
+  .dash{stroke-dasharray:4 3}
+</style>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#4a5260"/></marker>
+  <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="#7e3bb3"/></marker>
+  <marker id="many" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,6 L12,1 M1,6 L12,6 M1,6 L12,11 M1,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <marker id="one" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M4,1 V11 M8,1 V11" fill="none" stroke="#7e3bb3" stroke-width="1.1"/></marker>
+  <filter id="sh" x="-6%" y="-6%" width="112%" height="116%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1d2128" flood-opacity="0.10"/></filter>
+</defs>
+<rect y="28" width="1200" height="862" fill="#fff"/>
+<text class="col" x="20" y="50">SHARED AND PER-SERIES</text>
+<line x1="20" y1="58" x2="230" y2="58" stroke="#e3e6eb"/>
+<text class="col" x="270" y="50">IMAGING SPINE</text>
+<line x1="270" y1="58" x2="500" y2="58" stroke="#e3e6eb"/>
+<text class="col" x="590" y="50">ANNOTATIONS</text>
+<line x1="590" y1="58" x2="830" y2="58" stroke="#e3e6eb"/>
+<text class="col" x="870" y="50">VOCABULARY, AUDIT, MIRRORS</text>
+<line x1="870" y1="58" x2="1180" y2="58" stroke="#e3e6eb"/>
+<g><rect x="270" y="70" width="230" height="119" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M275,70.5 h220 a4.5,4.5 0 0 1 4.5,4.5 v21 h-229 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="270" y="70" width="4" height="119" rx="2" fill="#2a5db0"/>
+<text class="mh" x="282" y="87.5" fill="#7e3bb3" style="fill:#7e3bb3">dataset</text>
+<text class="lab" x="491" y="87" text-anchor="end">registry</text>
+<rect x="282" y="99.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="292" y="108.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="308" y="109">slug</text>
+<text class="ty" x="491" y="109" text-anchor="end">text</text>
+<line x1="278" y1="114" x2="494" y2="114" stroke="#f1ebf7"/>
+<rect x="282" y="116.5" width="20" height="12" rx="2.5" fill="none" stroke="#6b7380" stroke-width=".8"/><text x="292" y="125.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#6b7380">UQ</text>
+<text class="m" x="308" y="126">name</text>
+<text class="ty" x="491" y="126" text-anchor="end">text</text>
+<line x1="278" y1="131" x2="494" y2="131" stroke="#f1ebf7"/>
+<text class="m" x="308" y="143">clinical_table</text>
+<text class="ty" x="491" y="143" text-anchor="end">text</text>
+<line x1="278" y1="148" x2="494" y2="148" stroke="#f1ebf7"/>
+<text class="m" x="308" y="160">clinical_id_column</text>
+<text class="ty" x="491" y="160" text-anchor="end">text</text>
+<line x1="278" y1="165" x2="494" y2="165" stroke="#f1ebf7"/>
+<text class="m" x="308" y="177">timepoint_strategy</text>
+<text class="ty" x="491" y="177" text-anchor="end">text</text>
+</g>
+<g><rect x="270" y="229" width="230" height="136" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M275,229.5 h220 a4.5,4.5 0 0 1 4.5,4.5 v21 h-229 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="270" y="229" width="4" height="136" rx="2" fill="#2a5db0"/>
+<text class="mh" x="282" y="246.5" fill="#7e3bb3" style="fill:#7e3bb3">patient</text>
+<text class="lab" x="491" y="246" text-anchor="end">one per enrollment</text>
+<rect x="282" y="258.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="292" y="267.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="308" y="268">patient_key</text>
+<text class="ty" x="491" y="268" text-anchor="end">text</text>
+<line x1="278" y1="273" x2="494" y2="273" stroke="#f1ebf7"/>
+<text class="m" x="308" y="285">patient_id</text>
+<text class="ty" x="491" y="285" text-anchor="end">text</text>
+<line x1="278" y1="290" x2="494" y2="290" stroke="#f1ebf7"/>
+<rect x="282" y="292.5" width="20" height="12" rx="2.5" fill="none" stroke="#2a5db0" stroke-width=".8"/><text x="292" y="301.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#2a5db0">FK</text>
+<text class="m" x="308" y="302">dataset</text>
+<text class="ty" x="491" y="302" text-anchor="end">text</text>
+<line x1="278" y1="307" x2="494" y2="307" stroke="#f1ebf7"/>
+<text class="m" x="308" y="319">subject_id</text>
+<text class="ty" x="491" y="319" text-anchor="end">text</text>
+<line x1="278" y1="324" x2="494" y2="324" stroke="#f1ebf7"/>
+<text class="m" x="308" y="336">stroke_date</text>
+<text class="ty" x="491" y="336" text-anchor="end">ts</text>
+<line x1="278" y1="341" x2="494" y2="341" stroke="#f1ebf7"/>
+<text class="m" x="308" y="353">import_label</text>
+<text class="ty" x="491" y="353" text-anchor="end">text</text>
+</g>
+<g><rect x="270" y="405" width="230" height="153" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M275,405.5 h220 a4.5,4.5 0 0 1 4.5,4.5 v21 h-229 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="270" y="405" width="4" height="153" rx="2" fill="#2a5db0"/>
+<text class="mh" x="282" y="422.5" fill="#7e3bb3" style="fill:#7e3bb3">image_study</text>
+<rect x="282" y="434.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="292" y="443.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="308" y="444">studyinstanceuid</text>
+<text class="ty" x="491" y="444" text-anchor="end">text</text>
+<line x1="278" y1="449" x2="494" y2="449" stroke="#f1ebf7"/>
+<rect x="282" y="451.5" width="20" height="12" rx="2.5" fill="none" stroke="#2a5db0" stroke-width=".8"/><text x="292" y="460.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#2a5db0">FK</text>
+<text class="m" x="308" y="461">patient_key</text>
+<text class="ty" x="491" y="461" text-anchor="end">owner</text>
+<line x1="278" y1="466" x2="494" y2="466" stroke="#f1ebf7"/>
+<text class="m" x="308" y="478">subject_id</text>
+<text class="ty" x="491" y="478" text-anchor="end">text</text>
+<line x1="278" y1="483" x2="494" y2="483" stroke="#f1ebf7"/>
+<text class="m" x="308" y="495">modalities</text>
+<text class="ty" x="491" y="495" text-anchor="end">text[]</text>
+<line x1="278" y1="500" x2="494" y2="500" stroke="#f1ebf7"/>
+<text class="m" x="308" y="512">timepoint, episode</text>
+<line x1="278" y1="517" x2="494" y2="517" stroke="#f1ebf7"/>
+<text class="m" x="308" y="529">study_path</text>
+<text class="ty" x="491" y="529" text-anchor="end">text</text>
+<line x1="278" y1="534" x2="494" y2="534" stroke="#f1ebf7"/>
+<text class="m" x="308" y="546">compressed_size_mb</text>
+<text class="ty" x="491" y="546" text-anchor="end">float</text>
+</g>
+<g><rect x="270" y="598" width="230" height="170" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M275,598.5 h220 a4.5,4.5 0 0 1 4.5,4.5 v21 h-229 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="270" y="598" width="4" height="170" rx="2" fill="#2a5db0"/>
+<text class="mh" x="282" y="615.5" fill="#7e3bb3" style="fill:#7e3bb3">image_series</text>
+<rect x="282" y="627.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="292" y="636.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="308" y="637">seriesinstanceuid</text>
+<text class="ty" x="491" y="637" text-anchor="end">text</text>
+<line x1="278" y1="642" x2="494" y2="642" stroke="#f1ebf7"/>
+<rect x="282" y="644.5" width="20" height="12" rx="2.5" fill="none" stroke="#2a5db0" stroke-width=".8"/><text x="292" y="653.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#2a5db0">FK</text>
+<text class="m" x="308" y="654">studyinstanceuid</text>
+<text class="ty" x="491" y="654" text-anchor="end">text</text>
+<line x1="278" y1="659" x2="494" y2="659" stroke="#f1ebf7"/>
+<rect x="282" y="661.5" width="20" height="12" rx="2.5" fill="none" stroke="#2a5db0" stroke-width=".8"/><text x="292" y="670.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#2a5db0">FK</text>
+<text class="m" x="308" y="671">patient_key</text>
+<text class="ty" x="491" y="671" text-anchor="end">owner</text>
+<line x1="278" y1="676" x2="494" y2="676" stroke="#f1ebf7"/>
+<text class="m" x="308" y="688">modality</text>
+<text class="ty" x="491" y="688" text-anchor="end">text</text>
+<line x1="278" y1="693" x2="494" y2="693" stroke="#f1ebf7"/>
+<text class="m" x="308" y="705">series_label</text>
+<text class="ty" x="491" y="705" text-anchor="end">CTA_1</text>
+<line x1="278" y1="710" x2="494" y2="710" stroke="#f1ebf7"/>
+<text class="m" x="308" y="722">number_of_slices</text>
+<text class="ty" x="491" y="722" text-anchor="end">int</text>
+<line x1="278" y1="727" x2="494" y2="727" stroke="#f1ebf7"/>
+<text class="m" x="308" y="739">dicom_dir_path</text>
+<text class="ty" x="491" y="739" text-anchor="end">text</text>
+<line x1="278" y1="744" x2="494" y2="744" stroke="#f1ebf7"/>
+<text class="m" x="308" y="756">dicom_archive_path</text>
+<text class="ty" x="491" y="756" text-anchor="end">text</text>
+</g>
+<path class="er" d="M385,189 V229" marker-start="url(#one)" marker-end="url(#many)"/>
+<path class="er" d="M385,365 V405" marker-start="url(#one)" marker-end="url(#many)"/>
+<path class="er" d="M385,558 V598" marker-start="url(#one)" marker-end="url(#many)"/>
+<g><rect x="20" y="87" width="210" height="85" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M25,87.5 h200 a4.5,4.5 0 0 1 4.5,4.5 v21 h-209 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="20" y="87" width="4" height="85" rx="2" fill="#2a5db0"/>
+<text class="mh" x="32" y="104.5" fill="#7e3bb3" style="fill:#7e3bb3">&lt;slug&gt;_clinical_data</text>
+<text class="lab" x="221" y="104" text-anchor="end">optional</text>
+<text class="d" x="58" y="126">registered id column</text>
+<line x1="28" y1="131" x2="224" y2="131" stroke="#f1ebf7"/>
+<text class="d" x="58" y="143">episode date</text>
+<line x1="28" y1="148" x2="224" y2="148" stroke="#f1ebf7"/>
+<text class="d" x="58" y="160">clinical variables …</text>
+</g>
+<path class="er" d="M230,130 H270" marker-start="url(#one)" marker-end="url(#one)"/>
+<g><rect x="20" y="340" width="210" height="85" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M25,340.5 h200 a4.5,4.5 0 0 1 4.5,4.5 v21 h-209 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="20" y="340" width="4" height="85" rx="2" fill="#2a5db0"/>
+<text class="mh" x="32" y="357.5" fill="#7e3bb3" style="fill:#7e3bb3">study_member</text>
+<text class="lab" x="221" y="357" text-anchor="end">shared imaging</text>
+<rect x="32" y="369.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="42" y="378.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="58" y="379">studyinstanceuid</text>
+<text class="ty" x="221" y="379" text-anchor="end">text</text>
+<line x1="28" y1="384" x2="224" y2="384" stroke="#f1ebf7"/>
+<rect x="32" y="386.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="42" y="395.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="58" y="396">patient_key</text>
+<text class="ty" x="221" y="396" text-anchor="end">text</text>
+<line x1="28" y1="401" x2="224" y2="401" stroke="#f1ebf7"/>
+<text class="m" x="58" y="413">created_at</text>
+<text class="ty" x="221" y="413" text-anchor="end">ts</text>
+</g>
+<path class="er" d="M230,352 H270" marker-start="url(#many)" marker-end="url(#one)"/>
+<path class="er" d="M230,415 H270" marker-start="url(#many)" marker-end="url(#one)"/>
+<g><rect x="20" y="445" width="210" height="85" rx="5" fill="#fff" stroke="#b78ae0" stroke-dasharray="4 3"/>
+<path d="M25,445.5 h200 a4.5,4.5 0 0 1 4.5,4.5 v21 h-209 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="20" y="445" width="4" height="85" rx="2" fill="#a9b1bc"/>
+<text class="mh" x="32" y="462.5" fill="#7e3bb3" style="fill:#7e3bb3">study_visibility</text>
+<text class="lab" x="221" y="462" text-anchor="end">view</text>
+<text class="m" x="58" y="484">studyinstanceuid</text>
+<text class="ty" x="221" y="484" text-anchor="end">text</text>
+<line x1="28" y1="489" x2="224" y2="489" stroke="#f1ebf7"/>
+<text class="m" x="58" y="501">patient_key</text>
+<text class="ty" x="221" y="501" text-anchor="end">text</text>
+<line x1="28" y1="506" x2="224" y2="506" stroke="#f1ebf7"/>
+<text class="m" x="58" y="518">is_owner</text>
+<text class="ty" x="221" y="518" text-anchor="end">bool</text>
+</g>
+<path class="wire dash" d="M230,490 H268" stroke="#a9b1bc" style="stroke:#a9b1bc"/>
+<text class="lab" x="20" y="547">owners ∪ members: the one rule for</text>
+<text class="lab" x="20" y="559">joining patients to imaging</text>
+<g><rect x="20" y="598" width="210" height="119" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M25,598.5 h200 a4.5,4.5 0 0 1 4.5,4.5 v21 h-209 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="20" y="598" width="4" height="119" rx="2" fill="#2a5db0"/>
+<text class="mh" x="32" y="615.5" fill="#7e3bb3" style="fill:#7e3bb3">series_dicom_tags</text>
+<text class="lab" x="221" y="615" text-anchor="end">every header</text>
+<rect x="32" y="627.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="42" y="636.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="58" y="637">seriesinstanceuid</text>
+<text class="ty" x="221" y="637" text-anchor="end">text</text>
+<line x1="28" y1="642" x2="224" y2="642" stroke="#f1ebf7"/>
+<text class="m" x="58" y="654">tags</text>
+<text class="ty" x="221" y="654" text-anchor="end">jsonb, GIN</text>
+<line x1="28" y1="659" x2="224" y2="659" stroke="#f1ebf7"/>
+<text class="m" x="58" y="671">same_position_count</text>
+<text class="ty" x="221" y="671" text-anchor="end">int</text>
+<line x1="28" y1="676" x2="224" y2="676" stroke="#f1ebf7"/>
+<text class="m" x="58" y="688">distinct_kernels</text>
+<line x1="28" y1="693" x2="224" y2="693" stroke="#f1ebf7"/>
+<text class="m" x="58" y="705">n_instances_scanned</text>
+<text class="ty" x="221" y="705" text-anchor="end">int</text>
+</g>
+<path class="er" d="M230,640 H270" marker-start="url(#one)" marker-end="url(#one)"/>
+<g><rect x="20" y="735" width="210" height="85" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M25,735.5 h200 a4.5,4.5 0 0 1 4.5,4.5 v21 h-209 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="20" y="735" width="4" height="85" rx="2" fill="#a9b1bc"/>
+<text class="mh" x="32" y="752.5" fill="#7e3bb3" style="fill:#7e3bb3">series_cache_state</text>
+<text class="lab" x="221" y="752" text-anchor="end">hot cache</text>
+<rect x="32" y="764.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="42" y="773.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="58" y="774">seriesinstanceuid</text>
+<text class="ty" x="221" y="774" text-anchor="end">text</text>
+<line x1="28" y1="779" x2="224" y2="779" stroke="#f1ebf7"/>
+<text class="d" x="58" y="791">warm or cold</text>
+<line x1="28" y1="796" x2="224" y2="796" stroke="#f1ebf7"/>
+<text class="d" x="58" y="808">extracted paths</text>
+</g>
+<path class="er" d="M230,757 H270" marker-start="url(#one)" marker-end="url(#one)"/>
+<g><rect x="590" y="405" width="240" height="153" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M595,405.5 h230 a4.5,4.5 0 0 1 4.5,4.5 v21 h-239 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="590" y="405" width="4" height="153" rx="2" fill="#3cb371"/>
+<text class="mh" x="602" y="422.5" fill="#7e3bb3" style="fill:#7e3bb3">annotations</text>
+<text class="lab" x="821" y="422" text-anchor="end">one value per entity</text>
+<rect x="602" y="434.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="612" y="443.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="628" y="444">id</text>
+<text class="ty" x="821" y="444" text-anchor="end">serial</text>
+<line x1="598" y1="449" x2="824" y2="449" stroke="#f1ebf7"/>
+<rect x="602" y="451.5" width="20" height="12" rx="2.5" fill="none" stroke="#2a5db0" stroke-width=".8"/><text x="612" y="460.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#2a5db0">FK</text>
+<text class="m" x="628" y="461">label</text>
+<text class="ty" x="821" y="461" text-anchor="end">text</text>
+<line x1="598" y1="466" x2="824" y2="466" stroke="#f1ebf7"/>
+<text class="m" x="628" y="478">level</text>
+<text class="ty" x="821" y="478" text-anchor="end">pat|study|ser</text>
+<line x1="598" y1="483" x2="824" y2="483" stroke="#f1ebf7"/>
+<text class="m" x="628" y="495">patient_key | *uid</text>
+<text class="ty" x="821" y="495" text-anchor="end">entity</text>
+<line x1="598" y1="500" x2="824" y2="500" stroke="#f1ebf7"/>
+<text class="m" x="628" y="512">value</text>
+<text class="ty" x="821" y="512" text-anchor="end">text</text>
+<line x1="598" y1="517" x2="824" y2="517" stroke="#f1ebf7"/>
+<text class="m" x="628" y="529">notes</text>
+<text class="ty" x="821" y="529" text-anchor="end">text</text>
+<line x1="598" y1="534" x2="824" y2="534" stroke="#f1ebf7"/>
+<text class="m" x="628" y="546">created_by, created_at</text>
+</g>
+<path class="er" d="M590,480 H545"  marker-start="url(#many)"/>
+<path class="er" d="M545,297 V683"/>
+<path class="er" d="M545,297 H500" marker-end="url(#one)"/>
+<text x="523" y="292" text-anchor="middle" style="font-size:9px;font-style:italic;fill:#7e3bb3">patient</text>
+<path class="er" d="M545,470 H500" marker-end="url(#one)"/>
+<text x="523" y="465" text-anchor="middle" style="font-size:9px;font-style:italic;fill:#7e3bb3">study</text>
+<path class="er" d="M545,683 H500" marker-end="url(#one)"/>
+<text x="523" y="678" text-anchor="middle" style="font-size:9px;font-style:italic;fill:#7e3bb3">series</text>
+<circle cx="545" cy="480" r="2.4" fill="#7e3bb3"/>
+<rect x="590" y="78" width="200" height="240" rx="6" fill="#f6f7f9" stroke="#d4d8de"/>
+<text class="col" x="604" y="98">DESIGN RULES</text>
+<circle cx="611" cy="118" r="7" fill="#7e3bb3"/><text x="611" y="121.5" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#fff">1</text>
+<text class="bb" x="624" y="122">Enrollment, not person</text>
+<text class="lab" x="624" y="137">patient_key = slug__patient_id;</text>
+<text class="lab" x="624" y="150">subject_id links one person</text>
+<circle cx="611" cy="174" r="7" fill="#7e3bb3"/><text x="611" y="177.5" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#fff">2</text>
+<text class="bb" x="624" y="178">One join rule</text>
+<text class="lab" x="624" y="193">patients to imaging only through</text>
+<text class="lab" x="624" y="206">study_visibility</text>
+<circle cx="611" cy="230" r="7" fill="#7e3bb3"/><text x="611" y="233.5" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#fff">3</text>
+<text class="bb" x="624" y="234">Stored paths are the truth</text>
+<text class="lab" x="624" y="249">never rebuilt from identifiers</text>
+<circle cx="611" cy="273" r="7" fill="#7e3bb3"/><text x="611" y="276.5" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#fff">4</text>
+<text class="bb" x="624" y="277">Clinical variables are labels</text>
+<text class="lab" x="624" y="292">patient-level annotations,</text>
+<text class="lab" x="624" y="305">never new columns</text>
+<g><rect x="870" y="70" width="310" height="136" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M875,70.5 h300 a4.5,4.5 0 0 1 4.5,4.5 v21 h-309 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="870" y="70" width="4" height="136" rx="2" fill="#3cb371"/>
+<text class="mh" x="882" y="87.5" fill="#7e3bb3" style="fill:#7e3bb3">label_definitions</text>
+<text class="lab" x="1171" y="87" text-anchor="end">label registry</text>
+<rect x="882" y="99.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="892" y="108.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="908" y="109">id</text>
+<text class="ty" x="1171" y="109" text-anchor="end">serial</text>
+<line x1="878" y1="114" x2="1174" y2="114" stroke="#f1ebf7"/>
+<rect x="882" y="116.5" width="20" height="12" rx="2.5" fill="none" stroke="#6b7380" stroke-width=".8"/><text x="892" y="125.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#6b7380">UQ</text>
+<text class="m" x="908" y="126">name</text>
+<text class="ty" x="1171" y="126" text-anchor="end">text</text>
+<line x1="878" y1="131" x2="1174" y2="131" stroke="#f1ebf7"/>
+<text class="m" x="908" y="143">level</text>
+<text class="ty" x="1171" y="143" text-anchor="end">patient|study|series</text>
+<line x1="878" y1="148" x2="1174" y2="148" stroke="#f1ebf7"/>
+<text class="m" x="908" y="160">datatype</text>
+<text class="ty" x="1171" y="160" text-anchor="end">bool|int|text|select</text>
+<line x1="878" y1="165" x2="1174" y2="165" stroke="#f1ebf7"/>
+<text class="m" x="908" y="177">instrument</text>
+<text class="ty" x="1171" y="177" text-anchor="end">grouping</text>
+<line x1="878" y1="182" x2="1174" y2="182" stroke="#f1ebf7"/>
+<text class="m" x="908" y="194">edit_policy, edit_users</text>
+<text class="ty" x="1171" y="194" text-anchor="end">who may write</text>
+</g>
+<path class="er" d="M812,405 V140 H870" marker-start="url(#many)" marker-end="url(#one)"/>
+<g><rect x="870" y="246" width="310" height="68" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M875,246.5 h300 a4.5,4.5 0 0 1 4.5,4.5 v21 h-309 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="870" y="246" width="4" height="68" rx="2" fill="#3cb371"/>
+<text class="mh" x="882" y="263.5" fill="#7e3bb3" style="fill:#7e3bb3">label_value_options</text>
+<rect x="882" y="275.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="892" y="284.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="908" y="285">label, value</text>
+<text class="ty" x="1171" y="285" text-anchor="end">text</text>
+<line x1="878" y1="290" x2="1174" y2="290" stroke="#f1ebf7"/>
+<text class="d" x="908" y="302">controlled vocabulary per select label</text>
+</g>
+<path class="er" d="M1025,206 V246" marker-start="url(#one)" marker-end="url(#many)"/>
+<g><rect x="870" y="405" width="310" height="136" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M875,405.5 h300 a4.5,4.5 0 0 1 4.5,4.5 v21 h-309 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="870" y="405" width="4" height="136" rx="2" fill="#a9b1bc"/>
+<text class="mh" x="882" y="422.5" fill="#7e3bb3" style="fill:#7e3bb3">annotations_history</text>
+<text class="lab" x="1171" y="422" text-anchor="end">trigger, append-only</text>
+<rect x="882" y="434.5" width="20" height="12" rx="2.5" fill="none" stroke="#7e3bb3" stroke-width=".8"/><text x="892" y="443.5" text-anchor="middle" style="font-size:7.6px;font-weight:700;fill:#7e3bb3">PK</text>
+<text class="m" x="908" y="444">history_id</text>
+<text class="ty" x="1171" y="444" text-anchor="end">bigserial</text>
+<line x1="878" y1="449" x2="1174" y2="449" stroke="#f1ebf7"/>
+<text class="m" x="908" y="461">annotation_id</text>
+<text class="ty" x="1171" y="461" text-anchor="end">int</text>
+<line x1="878" y1="466" x2="1174" y2="466" stroke="#f1ebf7"/>
+<text class="m" x="908" y="478">operation</text>
+<text class="ty" x="1171" y="478" text-anchor="end">I | U | D</text>
+<line x1="878" y1="483" x2="1174" y2="483" stroke="#f1ebf7"/>
+<text class="m" x="908" y="495">value_before, value_after</text>
+<text class="ty" x="1171" y="495" text-anchor="end">text</text>
+<line x1="878" y1="500" x2="1174" y2="500" stroke="#f1ebf7"/>
+<text class="m" x="908" y="512">operation_by</text>
+<text class="ty" x="1171" y="512" text-anchor="end">text</text>
+<line x1="878" y1="517" x2="1174" y2="517" stroke="#f1ebf7"/>
+<text class="m" x="908" y="529">operation_at</text>
+<text class="ty" x="1171" y="529" text-anchor="end">timestamptz</text>
+</g>
+<path class="er" d="M830,450 H870" marker-start="url(#one)" marker-end="url(#many)"/>
+<g><rect x="870" y="580" width="310" height="119" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
+<path d="M875,580.5 h300 a4.5,4.5 0 0 1 4.5,4.5 v21 h-309 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
+<rect x="870" y="580" width="4" height="119" rx="2" fill="#a9b1bc"/>
+<text class="mh" x="882" y="597.5" fill="#7e3bb3" style="fill:#7e3bb3">*_labelled</text>
+<text class="lab" x="1171" y="597" text-anchor="end">mirrors for export</text>
+<text class="m" x="908" y="619">patient_labelled</text>
+<text class="ty" x="1171" y="619" text-anchor="end">per enrollment</text>
+<line x1="878" y1="624" x2="1174" y2="624" stroke="#f1ebf7"/>
+<text class="m" x="908" y="636">image_study_labelled</text>
+<text class="ty" x="1171" y="636" text-anchor="end">per study</text>
+<line x1="878" y1="641" x2="1174" y2="641" stroke="#f1ebf7"/>
+<text class="m" x="908" y="653">image_series_labelled</text>
+<text class="ty" x="1171" y="653" text-anchor="end">per series</text>
+<line x1="878" y1="658" x2="1174" y2="658" stroke="#f1ebf7"/>
+<text class="d" x="908" y="670">source columns + one column per label</text>
+<line x1="878" y1="675" x2="1174" y2="675" stroke="#f1ebf7"/>
+<text class="d" x="908" y="687">refreshed after every label write</text>
+</g>
+<path class="wire" d="M710,558 V630 H868" marker-end="url(#ar)"/>
+<text class="lab" x="790" y="623" text-anchor="middle">pivot</text>
+<rect x="870" y="725" width="310" height="126" rx="6" fill="#f6f7f9" stroke="#d4d8de"/>
+<text class="col" x="884" y="745">A COHORT IS ONE QUERY</text>
+<text class="m" x="884" y="765.0" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">SELECT</tspan> s.seriesinstanceuid, s.dicom_archive_path</text>
+<text class="m" x="884" y="776.2" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">FROM</tspan> patient_labelled p</text>
+<text class="m" x="884" y="787.4" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">JOIN</tspan> study_visibility v</text>
+<text class="m" x="884" y="798.6" style="font-size:8.6px" xml:space="preserve">  <tspan style="fill:#7e3bb3;font-weight:700">ON</tspan> v.patient_key = p.patient_key</text>
+<text class="m" x="884" y="809.8" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">JOIN</tspan> image_series_labelled s</text>
+<text class="m" x="884" y="821.0" style="font-size:8.6px" xml:space="preserve">  <tspan style="fill:#7e3bb3;font-weight:700">ON</tspan> s.studyinstanceuid = v.studyinstanceuid</text>
+<text class="m" x="884" y="832.2" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">WHERE</tspan> p.dataset = 'CRISP2/LVO'</text>
+<text class="m" x="884" y="843.4" style="font-size:8.6px" xml:space="preserve">  <tspan style="fill:#7e3bb3;font-weight:700">AND</tspan> s.series_label = 'CTA_1';</text>
+<line x1="20" y1="862" x2="1180" y2="862" stroke="#e3e6eb"/>
+<rect x="20" y="869" width="4" height="12" rx="2" fill="#2a5db0"/>
+<text class="lab" x="30" y="878">written at ingestion</text>
+<rect x="170.0" y="869" width="4" height="12" rx="2" fill="#3cb371"/>
+<text class="lab" x="180.0" y="878">written through the web app (users, scripts)</text>
+<rect x="440.0" y="869" width="4" height="12" rx="2" fill="#a9b1bc"/>
+<text class="lab" x="450.0" y="878">derived: view, trigger, mirror, cache</text>
+<path class="er" d="M675.0,875 H709.0" marker-start="url(#one)" marker-end="url(#many)"/>
+<text class="lab" x="717.0" y="878">one to many</text>
+<text class="lab" x="797.0" y="878">PK / FK / UQ: primary, foreign, unique key. Columns abridged.</text>
+</svg>

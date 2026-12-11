@@ -30,6 +30,16 @@ tunnel.
 
 ## 2. Topology
 
+![Architecture](../figures/architecture.png)
+
+*The whole stack: sources, the ingestion protocol and admin scripts, the two stores (the SQL catalog and the `tar.zst` archive), access through the web app and Orthanc + OHIF, and the outputs. The band underneath lists what runs across every layer. Labels have one write path, the `annotations` table.*
+
+![Components](../figures/components.png)
+
+*The same system as components. Batch extraction (red) reads the research database with a read-only role and streams the archive through the stored paths. The web app is the interactive path. Rebuilding these figures: [`../figures/README.md`](../figures/README.md).*
+
+The host-level view, with services and mounts:
+
 ```
             ┌─────────────────────────────────────────────────────────────────┐
             │                          Single host                            │
@@ -436,3 +446,4 @@ canonical in [`architecture.md`](architecture.md) §7.
 | Warm / evict / clean up cold storage | [`../cold_storage/runbook.md`](../cold_storage/runbook.md) |
 | Convert DICOM → NIFTI or inspect a cold archive | [`../recipes/dicom_processing.md`](../recipes/dicom_processing.md) |
 | Ingest new imaging data | [`image_ingestion_protocol.md`](image_ingestion_protocol.md) |
+| See the system as diagrams | [`../figures/README.md`](../figures/README.md) |

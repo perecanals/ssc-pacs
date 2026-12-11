@@ -17,6 +17,10 @@ Alembic `0027`) and is skipped when that dataset has none.
 
 ## What it does
 
+![Ingestion](../figures/ingestion.png)
+
+*The protocol's steps grouped into seven stages, each with the guarantee it gives, and what a run writes. The full step table is under [Protocol steps](#protocol-steps-inside-imageingestionprotocolexecute_image_ingestion_protocol).*
+
 Takes a directory of per-patient source DICOMs, and for each case:
 
 1. Discovers series by grouping every readable file under the case by its `SeriesInstanceUID` (not by folder)
