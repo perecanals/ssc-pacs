@@ -71,16 +71,16 @@ def cold_env(db_conn, seeded_db):
             )
             insert_patient(cur, patient_id, "lvo")
             cur.execute(
-                "INSERT INTO image_study (patient_id, studyinstanceuid, study_type, study_path) "
-                "VALUES (%s, %s, 'CTA', %s) ON CONFLICT DO NOTHING",
-                (patient_id, study_uid, str(dicom_root / patient_id / study_uid)),
+                "INSERT INTO image_study (patient_id, studyinstanceuid, study_type, archive_volume, study_relpath) "
+                "VALUES (%s, %s, 'CTA', 'disk1', %s) ON CONFLICT DO NOTHING",
+                (patient_id, study_uid, str(Path(patient_id) / study_uid)),
             )
             cur.execute(
                 "INSERT INTO image_series "
                 "(patient_id, studyinstanceuid, seriesinstanceuid, modality, "
-                " dicom_dir_path, dicom_archive_path) "
+                " dicom_dir_relpath, dicom_archive_relpath) "
                 "VALUES (%s, %s, %s, 'CT', %s, %s) ON CONFLICT DO NOTHING",
-                (patient_id, study_uid, series_uid, str(dicom_dir), str(archive_path)),
+                (patient_id, study_uid, series_uid, str(dicom_dir.relative_to(dicom_root)), str(archive_path.relative_to(cold_root))),
             )
         conn.commit()
     finally:
@@ -156,17 +156,17 @@ def cold_env_multi(db_conn, seeded_db):
         with conn.cursor() as cur:
             insert_patient(cur, patient_id, "lvo")
             cur.execute(
-                "INSERT INTO image_study (patient_id, studyinstanceuid, study_type, study_path) "
-                "VALUES (%s, %s, 'CTA', %s) ON CONFLICT DO NOTHING",
-                (patient_id, study_uid, str(dicom_root / patient_id / study_uid)),
+                "INSERT INTO image_study (patient_id, studyinstanceuid, study_type, archive_volume, study_relpath) "
+                "VALUES (%s, %s, 'CTA', 'disk1', %s) ON CONFLICT DO NOTHING",
+                (patient_id, study_uid, str(Path(patient_id) / study_uid)),
             )
             for s in series:
                 cur.execute(
                     "INSERT INTO image_series "
                     "(patient_id, studyinstanceuid, seriesinstanceuid, modality, "
-                    " dicom_dir_path, dicom_archive_path) "
+                    " dicom_dir_relpath, dicom_archive_relpath) "
                     "VALUES (%s, %s, %s, 'CT', %s, %s) ON CONFLICT DO NOTHING",
-                    (patient_id, study_uid, s["uid"], str(s["dicom_dir"]), str(s["archive"])),
+                    (patient_id, study_uid, s["uid"], str(s["dicom_dir"].relative_to(dicom_root)), str(s["archive"].relative_to(cold_root))),
                 )
         conn.commit()
     finally:
@@ -294,8 +294,11 @@ def test_warm_endpoint_offline_volume_is_503(cold_env, logged_in_client):
     assert resp.json()["detail"]["volume"] == "disk1"
 
 
-def test_warm_from_second_volume(cold_env, tmp_path):
-    """An archive stored on disk2 warms like any other (stored path wins)."""
+def test_warm_from_second_volume(cold_env, tmp_path, db_conn):
+    """An archive stored on disk2 warms like any other."""
+    with db_conn.cursor() as cur:
+        cur.execute("UPDATE image_study SET archive_volume='disk2' WHERE studyinstanceuid=%s", (cold_env["study_uid"],))
+    db_conn.commit()
     import cache_manager as cm
 
     with (
@@ -509,6 +512,7 @@ def test_ohif_link_membership_404_before_orthanc_lookup(cold_env, logged_in_clie
 
     with (
         patch.object(studies_mod, "STORAGE_MODE", "legacy"),
+        patch.object(studies_mod, "DICOM_DATA_ROOT", cold_env["dicom_root"]),
         patch.object(studies_mod, "orthanc_lookup", _must_not_be_called),
     ):
         resp = logged_in_client.get(
@@ -531,9 +535,9 @@ def test_ohif_link_stale_hot_row_repaired_to_cold(cold_env, logged_in_client, se
         with conn.cursor() as cur:
             cur.execute(
                 "INSERT INTO series_cache_state "
-                "(seriesinstanceuid, status, warmed_at, last_accessed_at, cache_path) "
-                "VALUES (%s, 'hot', now(), now(), %s)",
-                (series_uid, str(cold_env["dicom_dir"])),
+                "(seriesinstanceuid, status, warmed_at, last_accessed_at) "
+                "VALUES (%s, 'hot', now(), now())",
+                (series_uid,),
             )
         conn.commit()
     finally:
@@ -573,6 +577,7 @@ def test_ohif_link_hot_series_returns_ready_url(cold_env, logged_in_client):
         patch.object(cm, "DICOM_DATA_ROOT", cold_env["dicom_root"]),
         archive_volumes_at(cold_env["cold_root"]),
         patch.object(studies_mod, "STORAGE_MODE", "cold_path_cache"),
+        patch.object(studies_mod, "DICOM_DATA_ROOT", cold_env["dicom_root"]),
         patch.object(studies_mod, "orthanc_lookup", lambda _uid: [{"Type": "Study"}]),
     ):
         assert cm.warm_series([series_uid])["ok"] is True
@@ -636,3 +641,27 @@ def test_run_eviction_counts_ttl_evictions(cold_env, seeded_db):
             cold_storage_evict_total.labels(trigger="ttl", result="success")._value.get()
             == before + 1
         )
+
+
+def test_remount_preserves_warm_copy_path_and_ohif(cold_env, tmp_path, logged_in_client, monkeypatch):
+    import cache_manager as cm
+    import routes.studies as studies
+
+    loose = tmp_path / "new loose"
+    archive = tmp_path / "new archive"
+    cold_env["dicom_root"].rename(loose)
+    cold_env["cold_root"].rename(archive)
+    uid = cold_env["series_uid"]
+    for module in (cm, studies):
+        monkeypatch.setattr(module, "DICOM_DATA_ROOT", loose)
+        monkeypatch.setattr(module, "STORAGE_MODE", "cold_path_cache")
+    monkeypatch.setattr(studies, "orthanc_lookup", lambda _uid: [{"Type": "Study"}])
+    with archive_volumes_at(archive):
+        assert cm.warm_series([uid])["ok"]
+        paths = logged_in_client.get(f"/api/series/{uid}/paths").json()
+        assert Path(paths["dicom_dir_path"]).is_relative_to(loose)
+        assert (Path(paths["dicom_dir_path"]) / "00001.dcm").is_file()
+        assert Path(paths["dicom_archive_path"]).is_relative_to(archive)
+        assert Path(paths["dicom_archive_path"]).is_file()
+        link = logged_in_client.get(f"/api/ohif-link/{cold_env['study_uid']}", params={"seriesinstanceuid": uid})
+        assert link.json()["status"] == "ready"

@@ -18,10 +18,8 @@ root (``disk1``, ``disk2``, …) declared in ``config.toml``::
 
 Every volume uses the same relative layout as the loose tree
 (``<root>/<dataset slug>/<patient_id>/<StudyUID>/…``, see ``storage_layout``).
-The stored absolute ``image_series.dicom_archive_path`` stays the source of
-truth for where an archive *is*; its volume is the configured root that
-contains it (``volume_for_path`` — the one answer every safety check uses).
-A study's archives all live on one volume.
+The study stores the volume name, and each series stores its archive path
+relative to that volume. The mount location comes from the host configuration.
 
 A volume is **online** when its root holds a sentinel file (``.ssc-volume``,
 written by ``scripts/admin/manage_archive_volumes.py init|adopt``) naming it.
@@ -233,15 +231,14 @@ def volume_of_archives(paths, volumes: dict[str, ArchiveVolume] | None = None) -
 def study_volume(cur, study_uid: str,
                  volumes: dict[str, ArchiveVolume] | None = None) -> ArchiveVolume | None:
     """The volume holding a study's archived series (None if none archived)."""
-    cur.execute(
-        "SELECT dicom_archive_path FROM image_series "
-        "WHERE studyinstanceuid = %s AND coalesce(dicom_archive_path, '') <> ''",
-        (study_uid,),
-    )
-    rows = cur.fetchall()
-    return volume_of_archives(
-        [r["dicom_archive_path"] if isinstance(r, dict) else r[0] for r in rows], volumes,
-    )
+    cur.execute("SELECT archive_volume FROM image_study WHERE studyinstanceuid=%s", (study_uid,))
+    row = cur.fetchone()
+    if not row:
+        return None
+    name = row["archive_volume"] if isinstance(row, dict) else row[0]
+    if not name:
+        return None
+    return volumes[name] if volumes is not None else get_volume(name)
 
 
 # --------------------------------------------------------------------------- #

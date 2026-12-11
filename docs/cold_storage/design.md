@@ -303,12 +303,12 @@ a whole-study warm ages together for eviction parity.
 
 ## Database/schema changes
 
-- **`image_series.dicom_archive_path`** (TEXT, nullable) — absolute path to
+- **`image_series.dicom_archive_relpath`** (TEXT, nullable) — path relative to the study’s archive volume for
   the `*.tar.zst` archive for this series. Populated by
   `scripts/cold_storage/archive_all_series.py` and by the image ingestion protocol.
 - **`series_cache_state`** table (PK `seriesinstanceuid`) — per-series status
   (`cold` / `warming` / `hot` / `error` / `queued`), `warmed_at`,
-  `last_accessed_at`, `cache_path` (the series' `dicom_dir_path`),
+  `last_accessed_at`,
   `warming_started_at`, `error_message`. The series is the single source of
   truth; study/patient warm status is a derived aggregate. Used by
   `warm_series`/`evict_series` (and the `warm_study`/`evict_study` wrappers)

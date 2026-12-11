@@ -59,6 +59,7 @@ load_dotenv(REPO_ROOT / ".env")
 sys.path.insert(0, str(REPO_ROOT / "web-app"))
 from common import subject_for_patient_arg  # noqa: E402
 from db import DB_CONFIG  # noqa: E402
+from imaging_paths import resolved_series
 from orthanc_client import (  # noqa: E402
     orthanc_series_id,
     wait_for_series_metadata_cache,
@@ -84,12 +85,9 @@ def fetch_candidate_series(subject_id: str | None, study: str | None,
     """Series with both an archive path and an existing loose dir."""
     q = (
         "SELECT seriesinstanceuid, studyinstanceuid, patient_id, "
-        "       dicom_dir_path, dicom_archive_path "
-        "FROM image_series "
-        "WHERE dicom_archive_path IS NOT NULL "
-        "  AND dicom_archive_path <> '' "
-        "  AND dicom_dir_path IS NOT NULL "
-        "  AND dicom_dir_path <> ''"
+        "       dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+        "FROM resolved_image_series "
+        "WHERE dicom_archive_relpath IS NOT NULL AND dicom_dir_relpath IS NOT NULL"
     )
     params: list[Any] = []
     if subject_id:
@@ -302,6 +300,7 @@ def main() -> int:
         processed += 1
 
         series_uid = row["seriesinstanceuid"]
+        row = resolved_series(row, DICOM_DATA_ROOT)
         dicom_dir = Path(row["dicom_dir_path"])
         archive = Path(row["dicom_archive_path"])
 

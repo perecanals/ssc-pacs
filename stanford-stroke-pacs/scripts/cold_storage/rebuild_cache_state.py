@@ -59,7 +59,7 @@ def main():
     cur.execute("""
         SELECT seriesinstanceuid, dicom_dir_path,
                COALESCE(dicom_archive_path, '') <> '' AS has_archive
-        FROM   image_series
+        FROM   resolved_image_series
         WHERE  dicom_dir_path IS NOT NULL
     """)
     rows = cur.fetchall()
@@ -116,21 +116,20 @@ def main():
         # last_accessed_at must be set: run_eviction's TTL sweep skips rows
         # where it is NULL, so hot rows without it are never evicted.
         cur.executemany("""
-            INSERT INTO series_cache_state (seriesinstanceuid, status, warmed_at, last_accessed_at, cache_path)
-            VALUES (%s, 'hot', %s, %s, %s)
+            INSERT INTO series_cache_state (seriesinstanceuid, status, warmed_at, last_accessed_at)
+            VALUES (%s, 'hot', %s, %s)
             ON CONFLICT (seriesinstanceuid) DO UPDATE
                 SET status           = 'hot',
                     warmed_at        = EXCLUDED.warmed_at,
-                    last_accessed_at = EXCLUDED.last_accessed_at,
-                    cache_path       = EXCLUDED.cache_path
-        """, [(suid, now, now, path) for suid, path in to_hot])
+                    last_accessed_at = EXCLUDED.last_accessed_at
+        """, [(suid, now, now) for suid, _ in to_hot])
         print(f"[{ts()}] hot rows written  ({time.monotonic()-t_start:.1f}s)")
 
     if to_cold:
         print(f"[{ts()}] writing {len(to_cold)} cold rows...")
         cur.execute("""
             UPDATE series_cache_state
-            SET    status = 'cold', warmed_at = NULL, cache_path = NULL
+            SET    status = 'cold', warmed_at = NULL
             WHERE  seriesinstanceuid = ANY(%s)
         """, (to_cold,))
         print(f"[{ts()}] cold rows written  ({time.monotonic()-t_start:.1f}s)")

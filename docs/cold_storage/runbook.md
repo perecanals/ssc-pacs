@@ -36,7 +36,7 @@ export PGHOST="$DB_HOST" PGPORT="$DB_PORT" PGUSER="$DB_USER" PGPASSWORD="$DB_PAS
 
 # Archive coverage (archived vs total series)
 psql -d stanford-stroke -c "
-  SELECT COUNT(*) FILTER (WHERE dicom_archive_path IS NOT NULL) AS archived,
+  SELECT COUNT(*) FILTER (WHERE dicom_archive_relpath IS NOT NULL) AS archived,
          COUNT(*) AS total FROM image_series;"
 
 # Currently-hot series (warm working set)
@@ -65,7 +65,7 @@ the archive volumes are canonical (a pre-migration loose-tree copy is not retain
    is true after the first `docker compose up -d` with all files on disk.
 5. **Archives exist** for every series that will be served cold. Run
    `scripts/cold_storage/archive_all_series.py` (see below) and verify
-   `dicom_archive_path` is populated for all rows.
+   `dicom_archive_relpath` is populated for all rows.
 
 ---
 
@@ -113,7 +113,7 @@ python scripts/cold_storage/archive_all_series.py --execute --workers 4
 
 # Verify coverage (psql endpoint + credentials exported from .env as above)
 psql -d stanford-stroke -c "
-  SELECT COUNT(*) FILTER (WHERE dicom_archive_path IS NOT NULL) AS archived,
+  SELECT COUNT(*) FILTER (WHERE dicom_archive_relpath IS NOT NULL) AS archived,
          COUNT(*) AS total FROM image_series;"
 ```
 
@@ -121,7 +121,7 @@ Both counts should match. Script is idempotent — rerun safely.
 
 If a previous ingestion run reports "N/M series failed to compress", it
 writes a JSON report to `image_ingestion_protocols/logs/compression_failures_*.json`
-with per-series details. Those rows have `dicom_archive_path = NULL`. To
+with per-series details. Those rows have `dicom_archive_relpath = NULL`. To
 find and retry them:
 
 ```bash
@@ -219,7 +219,7 @@ Once you're satisfied that warm/evict cycles work in the UI, run the
 cleanup script. It only deletes a series' loose dir when all four of these
 hold:
 
-1. The archive exists at `dicom_archive_path` and is non-empty
+1. The archive exists at the study’s volume root joined to `dicom_archive_relpath` and is non-empty
 2. The archive's file count matches the loose dir's file count
 3. The series' `SeriesInstanceUID` is present in Orthanc's `dicomidentifiers`
    table (i.e. the patched Folder Indexer has indexed it)
@@ -634,7 +634,7 @@ If you need to roll back:
 | `web-app/routes/proxy.py` | Queue study decompression on authorized QIDO series listings; hold queued/warming series metadata requests until extraction completes (bounded) |
 | `web-app/app.py` | Lifespan owns `app.state.warm_executor` (`ThreadPoolExecutor(max_workers=WARM_WORKERS)`); defensive ohif-link FS probe |
 | `web-app/src/api/warmOhif.js` | Frontend warm flow (mode-agnostic cold/warming handling) |
-| `scripts/cold_storage/archive_all_series.py` | Offline archiver — populates `dicom_archive_path` for the existing tree |
+| `scripts/cold_storage/archive_all_series.py` | Offline archiver — populates `dicom_archive_relpath` for the existing tree |
 | `scripts/cold_storage/cleanup_loose_dicoms.py` | Safely delete loose DICOMs whose archive exists and Orthanc has indexed (dry-run by default; cron-friendly) |
 | `scripts/cold_storage/list_unarchived_series.py` | List series with loose files but no archive — triage compression failures |
 | `scripts/dicom/dicom_to_nifti.py` | On-demand DICOM → NIFTI from a loose dir, a cold archive, or by series UID (optionally warming) |
@@ -647,7 +647,7 @@ If you need to roll back:
 
 ### Database changes (auto-applied on Web App restart)
 
-- `image_series.dicom_archive_path TEXT` — populated by archiver / ingestion protocol
+- `image_series.dicom_archive_relpath TEXT` — populated by archiver / ingestion protocol
 - `series_cache_state` table (PK `seriesinstanceuid`) — per-series cold/warming/hot/error/queued status; powers warm/evict, the stuck-warming watchdog, and the derived study/patient aggregates. Created by Alembic revision `0010_series_cache_state`, which dropped the former per-study `cache_state` table (backfilling it by fanning each study row to its series) and the dead `orthanc_resource_map` table.
 
 See [`../reference/data_stores.md`](../reference/data_stores.md) for column details.

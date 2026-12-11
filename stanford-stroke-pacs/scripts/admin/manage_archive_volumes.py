@@ -265,9 +265,9 @@ def _status() -> int:
                 cur.execute(
                     "SELECT split_part(patient_key, '__', 1) AS slug, count(*), "
                     "       coalesce(sum(compressed_size_mb), 0) "
-                    "FROM image_series WHERE starts_with(dicom_archive_path, %s) "
+                    "FROM resolved_image_series WHERE archive_volume=%s AND dicom_archive_relpath IS NOT NULL "
                     "GROUP BY 1 ORDER BY 1",
-                    (f"{vol.root}/",),
+                    (vol.name,),
                 )
                 rows = cur.fetchall()
                 if not rows:
@@ -275,14 +275,14 @@ def _status() -> int:
                 for slug, n, mb in rows:
                     total += n
                     print(f"  {slug or '(no patient_key)':<20} {n:>8} series  {mb / 1024:>10,.1f} GiB")
-            cur.execute("SELECT count(*) FROM image_series WHERE coalesce(dicom_archive_path, '') <> ''")
+            cur.execute("SELECT count(*) FROM image_series WHERE dicom_archive_relpath IS NOT NULL")
             (archived,) = cur.fetchone()
         conn.rollback()
     finally:
         conn.close()
     if archived != total:
-        print(f"\nWARNING: {archived - total} archived series are outside every configured "
-              "volume (stale paths? run scripts/migration/reconcile_migration.py)")
+        print(f"\nWARNING: {archived - total} archived series lack a configured study "
+              "volume (check the volume mapping with scripts/migration/reconcile_migration.py)")
         exit_code = exit_code or 1
     return exit_code
 
@@ -315,11 +315,31 @@ def main() -> int:
                        help="Write the sentinel (as root). Without it, validate and report only.")
         p.add_argument("--owner", help="Service user that owns the volume root "
                                        "(default: SUDO_USER)")
+    lookup = sub.add_parser("lookup", help="Archive disks for an enrollment, study or series.")
+    lookup.add_argument("level", choices=("patient", "study", "series"))
+    lookup.add_argument("id", help="Enrollment patient_key or DICOM UID")
     chk = sub.add_parser("check-dataset", help="Where new studies of a dataset would go.")
     chk.add_argument("dataset", help="Dataset name as in the ingestion YAML.")
     chk.add_argument("--archive-volume", help="Simulate the YAML archive_volume key.")
     args = parser.parse_args()
 
+    if args.command == "lookup":
+        from db import get_conn
+        joins = {"patient": "JOIN study_visibility v USING(studyinstanceuid) WHERE v.patient_key=%s",
+                 "study": "WHERE st.studyinstanceuid=%s",
+                 "series": "JOIN image_series s USING(studyinstanceuid) WHERE s.seriesinstanceuid=%s"}
+        conn = get_conn()
+        try:
+            with conn.cursor() as cur:
+                value = ("CASE WHEN s.storage_source='orthanc' THEN '(Orthanc-managed)' ELSE st.archive_volume END"
+                         if args.level == "series" else "st.archive_volume")
+                cur.execute(f"SELECT DISTINCT {value} FROM image_study st " +
+                            joins[args.level] + " ORDER BY 1", (args.id,))
+                for (name,) in cur:
+                    print(name or "(unassigned)")
+        finally:
+            conn.close()
+        return 0
     if args.command == "status":
         return _status()
     if args.command in ("init", "adopt"):

@@ -320,7 +320,7 @@ def main() -> int:
     with conn.cursor() as cur:
         cur.execute(
             "SELECT seriesinstanceuid, dicom_dir_path, COALESCE(number_of_slices,0) "
-            "FROM image_series WHERE seriesinstanceuid = ANY(%s) "
+            "FROM resolved_image_series WHERE seriesinstanceuid = ANY(%s) "
             "AND dicom_dir_path IS NOT NULL",
             (suids,),
         )

@@ -43,8 +43,8 @@ for i, (lv, name, desc) in enumerate(rows):
         b.append(f'<line x1="{x + len(name)*6.4 + 6}" y1="{y-3.5}" x2="262" y2="{y-3.5}" stroke="#eceef1" stroke-dasharray="1.5 2.5"/>')
         b.append(text(268, y, desc, "lab"))
     last[lv] = y
-b.append(text(20, 398, "image_series stores both absolute paths, and readers", "lab"))
-b.append(text(20, 411, "never rebuild them: re-owning a study moves no files.", "lab"))
+b.append(text(20, 398, "Each series records paths relative to its storage roots.", "lab"))
+b.append(text(20, 411, "The study names its archive volume in image_study.", "lab"))
 
 # ---- b: state machine
 def state(x, y, w, fill, stroke, tcol, name, sub):
@@ -83,8 +83,8 @@ for i, (name, on) in enumerate([("disk1", True), ("disk2", True), ("disk3", Fals
     b.append(f'<circle cx="{x+90}" cy="93" r="4" fill="{"#3cb371" if on else "#c8504a"}"/>')
     b.append(text(x + 10, 113, ".ssc-volume" if on else "no sentinel", "lab", extra=' style="font-family:Menlo,monospace;font-size:8.8px"'))
     b.append(text(x + 10, 127, "online" if on else "offline", "lab"))
-b.append(text(840, 156, "One study per volume. An offline disk disables only its", "lab"))
-b.append(text(840, 169, "own warming, deletion and backup; the service still starts.", "lab"))
+b.append(text(840, 156, "Each study uses one volume. An offline disk suspends its", "lab"))
+b.append(text(840, 169, "warming, deletion and backup.", "lab"))
 
 b.append(text(840, 198, "BACKUPS", "col"))
 items = [("daily", "#2a5db0", "#e6edf8", "Both databases", "pg_dump with checksum sidecars"),

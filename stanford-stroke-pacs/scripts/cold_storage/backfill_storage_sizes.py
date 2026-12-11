@@ -149,7 +149,7 @@ def main() -> int:
         where.append("import_label = %s")
         params.append(args.label)
     sql = ("SELECT seriesinstanceuid, dicom_dir_path, dicom_archive_path "
-           "FROM image_series WHERE (" + ") AND (".join(where) + ")")
+           "FROM resolved_image_series WHERE (" + ") AND (".join(where) + ")")
     if args.limit:
         sql += f" LIMIT {int(args.limit)}"
     cur.execute(sql, params)

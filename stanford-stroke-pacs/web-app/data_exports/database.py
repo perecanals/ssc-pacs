@@ -8,7 +8,7 @@ from psycopg2 import sql
 from psycopg2.extras import RealDictCursor
 
 from data_exports.policy import METADATA_TABLES, READER_TABLES, TABLES
-from data_exports.scope import scoped_table
+from data_exports.scope import HOST_PATHS, scoped_table
 from db import DB_CONFIG, get_conn, require_env
 from labelled_table_sync import LEVEL_CONFIGS, sanitize_label_column
 
@@ -114,6 +114,12 @@ def catalog():
             result.setdefault(table, {"name": table, "description": TABLES[table], "columns": []})["columns"].append(
                 dict(row)
             )
+        for table, paths in HOST_PATHS.items():
+            if table in result:
+                result[table]["columns"].extend(
+                    {"name": name, "type": "text", "description": "Resolved imaging path on the PACS host"}
+                    for name in paths
+                )
         columns = {
             (table_name, column["name"]): column for table_name, table in result.items() for column in table["columns"]
         }
@@ -162,10 +168,10 @@ def distinct_values(column, operator, search, timeout_seconds=15, dataset=None, 
     """)
     with reader(timeout_seconds) as conn, conn.cursor() as cur:
         source = sql.SQL("ONLY public.{}").format(sql.Identifier(table))
-        if dataset is not None or scope is not None:
+        if dataset is not None or scope is not None or name in HOST_PATHS.get(table, ()):
             literal = cur.mogrify("%s", (dataset,)).decode("utf-8") if dataset is not None else None
             allowed = cur.mogrify("%s", (scope,)).decode("utf-8") if scope is not None else None
-            source = sql.SQL("({}) AS scoped_values").format(sql.SQL(scoped_table(table, literal, allowed)))
+            source = sql.SQL("({}) AS scoped_values").format(sql.SQL(scoped_table(table, literal, allowed, name in HOST_PATHS.get(table, ()))))
         statement = statement.format(expression=expression, source=source)
         cur.execute(statement, (search,))
         values = [row[0] for row in cur.fetchall()]

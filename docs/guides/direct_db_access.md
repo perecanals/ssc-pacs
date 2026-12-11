@@ -108,3 +108,32 @@ tables joined with their annotation labels as columns (see
 - **Password changes**: an admin runs
   `manage_readonly_db_users.py passwd <username>`; update your `.env` to
   match.
+
+## Imaging manifests on a mounted copy
+
+Use the relative location recorded for each series and the archive volume assigned to its study.
+This query selects imaging visible to one enrollment, including studies shared with it.
+Supply the archive roots as they are mounted on the notebook machine.
+
+```python
+from pathlib import Path
+from sqlalchemy import text
+from imaging_paths import resolve_imaging_path  # stanford-stroke-pacs/web-app on sys.path
+
+volumes = {"disk1": Path("/mnt/imaging-a"), "disk2": Path("/mnt/imaging-b")}
+query = text("""
+    SELECT s.seriesinstanceuid, st.archive_volume, s.dicom_archive_relpath
+    FROM study_visibility v
+    JOIN image_study st USING (studyinstanceuid)
+    JOIN image_series s USING (studyinstanceuid)
+    WHERE v.patient_key = :enrollment AND s.dicom_archive_relpath IS NOT NULL
+    ORDER BY s.seriesinstanceuid
+""")
+with engine.connect() as conn:
+    manifest = [
+        (uid, resolve_imaging_path(volumes[volume], tail))
+        for uid, volume, tail in conn.execute(query, {"enrollment": patient_key})
+    ]
+```
+
+For loose DICOM or NIfTI files, resolve `dicom_dir_relpath` or `nifti_relpath` against the loose root on the machine reading the data. A cold series can have a recorded loose directory while its files are evicted.

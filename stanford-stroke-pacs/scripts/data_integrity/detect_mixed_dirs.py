@@ -99,7 +99,7 @@ def db_series(conn, patient: str) -> dict[str, dict]:
     with conn.cursor() as cur:
         cur.execute(
             "SELECT seriesinstanceuid, number_of_slices, dicom_dir_path "
-            "FROM image_series WHERE patient_id = %s", (patient,))
+            "FROM resolved_image_series WHERE patient_id = %s", (patient,))
         return {r[0]: {"number_of_slices": r[1], "dicom_dir_path": r[2]}
                 for r in cur.fetchall()}
 

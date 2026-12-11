@@ -39,9 +39,10 @@ from common import (
     study_enrollment_sql,
     study_scope_sql,
 )
-from config import STORAGE_MODE
+from config import DICOM_DATA_ROOT, STORAGE_MODE
 from db import get_conn
 from imaging_downloads import imaging_download
+from imaging_paths import resolve_imaging_path, resolved_series
 from local_autolabels import present_timepoints
 from orthanc_client import orthanc_lookup
 
@@ -927,15 +928,15 @@ def ohif_link(
             with conn.cursor() as cur:
                 if seriesinstanceuid:
                     cur.execute(
-                        "SELECT dicom_dir_path FROM image_series "
-                        "WHERE seriesinstanceuid = %s AND dicom_dir_path IS NOT NULL "
+                        "SELECT dicom_dir_relpath FROM image_series "
+                        "WHERE seriesinstanceuid = %s AND dicom_dir_relpath IS NOT NULL "
                         "LIMIT 1",
                         (seriesinstanceuid,),
                     )
                 else:
                     cur.execute(
-                        "SELECT dicom_dir_path FROM image_series "
-                        "WHERE studyinstanceuid = %s AND dicom_dir_path IS NOT NULL "
+                        "SELECT dicom_dir_relpath FROM image_series "
+                        "WHERE studyinstanceuid = %s AND dicom_dir_relpath IS NOT NULL "
                         "LIMIT 1",
                         (studyinstanceuid,),
                     )
@@ -943,7 +944,7 @@ def ohif_link(
             files_present = False
             if row and row[0]:
                 try:
-                    files_present = bool(os.listdir(row[0]))
+                    files_present = bool(os.listdir(resolve_imaging_path(DICOM_DATA_ROOT, row[0])))
                 except OSError:
                     files_present = False
             if not files_present:
@@ -1025,8 +1026,8 @@ def get_series_paths(
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT dicom_dir_path, dicom_archive_path "
-                "FROM image_series WHERE seriesinstanceuid = %s LIMIT 1",
+                "SELECT dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+                "FROM resolved_image_series WHERE seriesinstanceuid = %s LIMIT 1",
                 (seriesinstanceuid,),
             )
             row = cur.fetchone()
@@ -1037,6 +1038,7 @@ def get_series_paths(
         raise HTTPException(status_code=404, detail="Series not found")
 
     # Empty string means "no path" in these columns; normalize to null.
+    row = resolved_series(row, DICOM_DATA_ROOT)
     return {
         "dicom_dir_path": row.get("dicom_dir_path") or None,
         "dicom_archive_path": row.get("dicom_archive_path") or None,

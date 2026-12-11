@@ -62,6 +62,7 @@ from archive_volumes import (  # noqa: E402
     volume_for_path,
     volume_of_archives,
 )
+from imaging_paths import relative_imaging_path, resolve_imaging_path
 from storage_layout import slug_of, study_relpath  # noqa: E402
 from study_metadata import (  # noqa: E402
     lock_study_rows_sqlalchemy,
@@ -200,6 +201,18 @@ class ImageIngestionProtocol:
             return {"studyinstanceuids": [], "seriesinstanceuids": [],
                     "skipped_existing_seriesinstanceuids": []}
 
+        # Hold the placement locks across the filesystem work and the separate
+        # database commit, including overwrite and retry.
+        with self.postgres_engine.begin() as placement:
+            for uid in sorted(set(self.case_study_table["studyinstanceuid"].astype(str))):
+                placement.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:uid, 33))"), {"uid": uid})
+            self._pin_existing_study_archive_roots(self.case_study_table["studyinstanceuid"])
+            if self.cold_archive_root:
+                for root in set((self._study_archive_roots or {}).values()):
+                    self._require_archive_root_online(root)
+            return self._ingest_locked_case(case_name, protocol_start, overwrite_if_exists)
+
+    def _ingest_locked_case(self, case_name, protocol_start, overwrite_if_exists):
         # Before filter_existing_studies: in overwrite mode that deletes the
         # existing study's files, which must not happen when the incoming study
         # belongs to someone else.
@@ -286,8 +299,6 @@ class ImageIngestionProtocol:
         self._require_import_id_columns()
         self._require_import_label_columns()
         self._require_number_of_slices_column()
-        if self.cold_archive_root:
-            self._require_dicom_archive_path_column()
         self._require_storage_size_columns()
         self.update_postgres_tables()
         print(f"Updated PostgreSQL tables in {time.perf_counter() - step_started:.2f}s")
@@ -327,44 +338,36 @@ class ImageIngestionProtocol:
             self.image_series = pd.DataFrame()
             return
 
-        metadata = MetaData()
-        image_study_table = Table("image_study", metadata, autoload_with=self.postgres_engine)
-        study_columns = [
-            image_study_table.c[column_name]
-            for column_name in ("studyinstanceuid", "patient_id", "study_path")
-            if column_name in image_study_table.c
-        ]
+        volumes = self.archive_volumes if self.archive_volumes is not None else configured_volumes()
+        with self.postgres_engine.connect() as connection:
+            studies = connection.execute(text(
+                "SELECT studyinstanceuid, patient_id, study_relpath, archive_volume FROM image_study "
+                "WHERE studyinstanceuid=ANY(:uids)"
+            ), {"uids": study_uids}).mappings().all()
+            series = connection.execute(text(
+                "SELECT studyinstanceuid, seriesinstanceuid, dicom_dir_relpath, dicom_archive_relpath, "
+                "number_of_slices FROM image_series WHERE studyinstanceuid=ANY(:uids)"
+            ), {"uids": study_uids}).mappings().all() if include_series else []
 
-        with self.postgres_engine.begin() as connection:
-            study_rows = connection.execute(
-                select(*study_columns).where(image_study_table.c.studyinstanceuid.in_(study_uids))
-            ).mappings().all()
+        loose = Path(self.base_dir)
+        def location(root, tail):
+            return str(resolve_imaging_path(root, tail)) if tail else None
 
-            series_rows = []
-            if include_series:
-                image_series_table = Table(
-                    "image_series", metadata, autoload_with=self.postgres_engine
-                )
-                series_columns = [
-                    image_series_table.c[column_name]
-                    for column_name in (
-                        "studyinstanceuid",
-                        "seriesinstanceuid",
-                        "dicom_dir_path",
-                        "dicom_archive_path",
-                        "number_of_slices",
-                    )
-                    if column_name in image_series_table.c
-                ]
-                series_rows = connection.execute(
-                    select(*series_columns).where(image_series_table.c.studyinstanceuid.in_(study_uids))
-                ).mappings().all()
-
-        self.image_study = pd.DataFrame(study_rows, columns=[column.key for column in study_columns])
-        self.image_series = pd.DataFrame(
-            series_rows,
-            columns=[column.key for column in series_columns] if include_series else [],
-        )
+        assigned = {row["studyinstanceuid"]: row["archive_volume"] for row in studies}
+        self.image_study = pd.DataFrame([
+            (row["studyinstanceuid"], row["patient_id"], location(loose, row["study_relpath"]))
+            for row in studies
+        ], columns=["studyinstanceuid", "patient_id", "study_path"])
+        records = []
+        for row in series:
+            uid = row["studyinstanceuid"]
+            tail = row["dicom_archive_relpath"]
+            archive = location(volumes[assigned[uid]].root, tail) if tail else None
+            records.append((uid, row["seriesinstanceuid"], location(loose, row["dicom_dir_relpath"]),
+                            archive, row["number_of_slices"]))
+        self.image_series = pd.DataFrame(records, columns=[
+            "studyinstanceuid", "seriesinstanceuid", "dicom_dir_path", "dicom_archive_path", "number_of_slices",
+        ])
 
     def load_clinical_data_table(self):
         """Load this batch dataset's clinical table, if one is registered.
@@ -1238,25 +1241,15 @@ class ImageIngestionProtocol:
         db_inspector = inspect(self.postgres_engine)
         with self.postgres_engine.begin() as connection:
             lock_study_rows_sqlalchemy(connection, [str(study_instance_uid)])
-            # study_member rows cascade away with the study row; remember who
-            # was a member so update_postgres_tables can restore them.
-            member_rows = connection.execute(
-                text("SELECT patient_key FROM study_member "
-                     "WHERE studyinstanceuid = :uid"),
-                {"uid": str(study_instance_uid)},
-            )
-            if member_rows is not None:
-                if not hasattr(self, "_saved_members"):
-                    self._saved_members = {}
-                self._saved_members[str(study_instance_uid)] = list(member_rows.scalars())
             connection.execute(
                 text("DELETE FROM image_series WHERE studyinstanceuid = :uid"),
                 {"uid": str(study_instance_uid)},
             )
-            connection.execute(
-                text("DELETE FROM image_study WHERE studyinstanceuid = :uid"),
-                {"uid": str(study_instance_uid)},
-            )
+            # Keep the study's placement and memberships durable until its
+            # replacement row commits, including when a case is interrupted.
+            if not hasattr(self, "_overwritten_studies"):
+                self._overwritten_studies = set()
+            self._overwritten_studies.add(str(study_instance_uid))
             # Labelled-table rows are not refreshed for entity IDs missing
             # from the post-batch sync call, so explicitly clean them up here.
             if old_series_uids and db_inspector.has_table("image_series_labelled"):
@@ -1352,17 +1345,16 @@ class ImageIngestionProtocol:
         with self.postgres_engine.connect() as conn:
             rows = conn.execute(
                 text(
-                    "SELECT studyinstanceuid, dicom_archive_path FROM image_series "
-                    "WHERE studyinstanceuid = ANY(:uids) "
-                    "AND coalesce(dicom_archive_path, '') <> ''"
+                    "SELECT studyinstanceuid, archive_volume FROM image_study "
+                    "WHERE studyinstanceuid = ANY(:uids) AND archive_volume IS NOT NULL"
                 ),
                 {"uids": missing},
             ).fetchall()
-        by_study: dict[str, list[str]] = {}
-        for uid, archive in rows:
-            by_study.setdefault(str(uid), []).append(archive)
-        for uid, archives in by_study.items():
-            self._pin_study_archive_root(uid, archives)
+        volumes = self.archive_volumes if self.archive_volumes is not None else configured_volumes()
+        if self._study_archive_roots is None:
+            self._study_archive_roots = {}
+        for uid, name in rows:
+            self._study_archive_roots[str(uid)] = str(volumes[name].root)
 
     def _archive_root_for_study(self, study_uid) -> str:
         return (self._study_archive_roots or {}).get(str(study_uid), self.cold_archive_root)
@@ -2052,9 +2044,24 @@ class ImageIngestionProtocol:
             study_uids.update(str(uid) for uid in old_parents if uid is not None)
             self.updated_study_uids = sorted(study_uids)
             lock_study_rows_sqlalchemy(connection, self.updated_study_uids)
-            self._upsert_dataframe(
-                "image_series", "seriesinstanceuid", self.case_series_table, connection
-            )
+            series_records = self.case_series_table.copy()
+            study_records = self.case_study_table.copy()
+            for frame, columns in ((series_records, ("dicom_dir_path", "nifti_path")),
+                                   (study_records, ("study_path",))):
+                for col in columns:
+                    if col in frame:
+                        frame[col.replace("_path", "_relpath")] = [
+                            relative_imaging_path(Path(self.base_dir), self._normalize_for_sql(v))
+                            for v in frame.pop(col)
+                        ]
+            if "dicom_archive_path" in series_records:
+                series_records["dicom_archive_relpath"] = [
+                    relative_imaging_path(Path(self._archive_root_for_study(uid)), value)
+                    if (value := self._normalize_for_sql(raw)) else None
+                    for uid, raw in zip(series_records["studyinstanceuid"],
+                                        series_records.pop("dicom_archive_path"), strict=True)
+                ]
+            self._upsert_dataframe("image_series", "seriesinstanceuid", series_records, connection)
             # Same transaction as image_series: a series row and its tag row must
             # never diverge. Written after, so a future FK (if the upstream-table
             # policy ever changes) would still be satisfied.
@@ -2065,9 +2072,28 @@ class ImageIngestionProtocol:
                     self.case_series_tags_table,
                     connection,
                 )
+            for uid in sorted(getattr(self, "_overwritten_studies", ())):
+                members = connection.execute(text(
+                    "SELECT patient_key FROM study_member WHERE studyinstanceuid=:uid"
+                ), {"uid": uid})
+                if not hasattr(self, "_saved_members"):
+                    self._saved_members = {}
+                self._saved_members[uid] = list(members.scalars())
+                connection.execute(text("DELETE FROM image_study WHERE studyinstanceuid=:uid"), {"uid": uid})
             self._upsert_dataframe(
-                "image_study", "studyinstanceuid", self.case_study_table, connection
+                "image_study", "studyinstanceuid", study_records, connection
             )
+            if self.cold_archive_root:
+                volumes = self.archive_volumes if self.archive_volumes is not None else configured_volumes()
+                names = {str(v.root): v.name for v in volumes.values()}
+                for uid in sorted(set(series_records["studyinstanceuid"])):
+                    volume = names[self._archive_root_for_study(uid)]
+                    pinned = connection.execute(text(
+                        "UPDATE image_study SET archive_volume=:vol WHERE studyinstanceuid=:uid "
+                        "AND (archive_volume IS NULL OR archive_volume=:vol) RETURNING archive_volume"
+                    ), {"uid": uid, "vol": volume}).scalar_one_or_none()
+                    if pinned is None:
+                        raise RuntimeError("Study archive placement changed during ingestion")
             refresh_study_modalities_sqlalchemy(connection, self.updated_study_uids)
             self._insert_study_members(connection)
             self._restore_saved_members(connection)
@@ -2088,13 +2114,6 @@ class ImageIngestionProtocol:
     # ALTER takes a momentary ACCESS EXCLUSIVE lock on the table, which queues
     # behind a long-running reader (reconciliation.py deliberately ends its
     # image_series transaction early for exactly this reason).
-
-    def _require_dicom_archive_path_column(self):
-        """Guard: add dicom_archive_path to image_series if absent."""
-        with self.postgres_engine.begin() as conn:
-            conn.execute(text(
-                "ALTER TABLE image_series ADD COLUMN IF NOT EXISTS dicom_archive_path TEXT"
-            ))
 
     def _require_storage_size_columns(self):
         """Guard: add per-series/per-study storage size columns (decimal MB) if absent."""

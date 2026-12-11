@@ -22,7 +22,7 @@ Three things must travel, and they are keyed differently:
 
 | Artifact | Lives in | Keyed on | Needs path fix? |
 |---|---|---|---|
-| Research/app DB (`stanford-stroke`) | PostgreSQL | — | host paths fixed via SQL backfill (§3) |
+| Research/app DB (`stanford-stroke`) | PostgreSQL | — | mount roots configured on target (§3) |
 | Orthanc index (`orthanc_db`) | PostgreSQL | container path `/dicom-data` | no — keep mount point |
 | Folder Indexer state (`indexer-plugin.db`) **+ OHIF SR annotations** | `<project>_ssc-orthanc-storage` Docker volume | container path `/dicom-data` | no |
 | Archive tree (`*.tar.zst`) | filesystem | relative layout | rsync preserving layout |
@@ -151,97 +151,11 @@ matches the restored index → OHIF loads, no re-ingestion.
 
 ---
 
-## 3. Repoint Web App's host paths
+## 3. Configure the target roots
 
-Host paths are read by **Web App natively on the host** (warm/evict, NIfTI gen,
-labelled exports) — they must be rewritten, because Web App does not go through
-the container. **It is not just `image_series`** — every host-path column across
-the schema must be backfilled, or the leftovers stay silently broken until
-something reads them (e.g. warming records each series' `cache_path` from its
-`dicom_dir_path`). The full set (verify with the all-columns scan below):
+From Alembic `0033_relative_imaging_paths`, the research database stores the exact relative paths and each study’s archive volume name. Preserve those names and directory trees on the target. Set the new loose and archive roots in the target’s `config.toml`, and verify each mounted volume’s sentinel with `manage_archive_volumes.py status`. Recreate the Orthanc container if the bind-mount source changed. The container destination stays `/dicom-data`.
 
-| Table | Columns (loose tree → `imaging_data`) | Columns (archive → `compressed`) |
-|---|---|---|
-| `image_series` | `dicom_dir_path`, `nifti_path` | `dicom_archive_path` |
-| `image_study` | `study_path` | — |
-| `series_cache_state` | `cache_path` (holds the series' `dicom_dir_path`) | — |
-| `image_series_labelled` (labelled mirror) | `dicom_dir_path`, `nifti_path` | `dicom_archive_path` |
-| `image_study_labelled` (labelled mirror) | `study_path` | — |
-
-**Preferred: `scripts/migration/repoint_host_paths.py`.** It does exactly the
-rewrite below, but scripted and safer — reads the *new* roots from `config.toml`,
-auto-detects the *old* roots from the data, swaps only the leading prefix
-(`new || substring(...)`, so the tail is preserved exactly rather than
-string-replaced), runs every column in one transaction, resets
-`series_cache_state` to cold, and re-audits before committing. It handles a
-**single archive volume only** and refuses to run while more than one is
-configured. Dry-run by default:
-
-```bash
-python scripts/migration/repoint_host_paths.py            # dry-run: prints the plan, rolls back
-python scripts/migration/repoint_host_paths.py --apply    # commit
-# override auto-detect if needed:
-python scripts/migration/repoint_host_paths.py --old-loose <OLD_IMG> --old-archive <OLD_COMP> --apply
-```
-
-The manual SQL below is the equivalent reference (and fallback). The
-`/srv/old/... → /Users/you/pacs/...` prefixes are the **worked example from the
-2026-06 Linux→macOS port** — substitute your own source/target roots (the target
-must equal the new `config.toml` `[storage]` roots).
-
-```sql
--- Loose-tree prefix. The '…/pacs_imaging_data/%' guard (trailing slash) excludes
--- '…_compressed', so replace() can never corrupt an archive path.
-UPDATE image_series          SET dicom_dir_path = replace(dicom_dir_path,'/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE dicom_dir_path LIKE '/srv/old/imaging_data/%';
-UPDATE image_series          SET nifti_path     = replace(nifti_path,    '/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE nifti_path     LIKE '/srv/old/imaging_data/%';
-UPDATE image_study           SET study_path     = replace(study_path,    '/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE study_path     LIKE '/srv/old/imaging_data/%';
-UPDATE series_cache_state    SET cache_path     = replace(cache_path,    '/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE cache_path     LIKE '/srv/old/imaging_data/%';
-UPDATE image_series_labelled SET dicom_dir_path = replace(dicom_dir_path,'/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE dicom_dir_path LIKE '/srv/old/imaging_data/%';
-UPDATE image_series_labelled SET nifti_path     = replace(nifti_path,    '/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE nifti_path     LIKE '/srv/old/imaging_data/%';
-UPDATE image_study_labelled  SET study_path     = replace(study_path,    '/srv/old/imaging_data','/Users/you/pacs/imaging_data') WHERE study_path     LIKE '/srv/old/imaging_data/%';
--- Archive prefix.
-UPDATE image_series          SET dicom_archive_path = replace(dicom_archive_path,'/srv/old/compressed','/Users/you/pacs/compressed') WHERE dicom_archive_path LIKE '/srv/old/compressed%';
-UPDATE image_series_labelled SET dicom_archive_path = replace(dicom_archive_path,'/srv/old/compressed','/Users/you/pacs/compressed') WHERE dicom_archive_path LIKE '/srv/old/compressed%';
-```
-
-Then prove nothing was missed — scan **every** text column for the old prefix:
-
-```sql
-DO $$ DECLARE r record; n bigint; BEGIN
-  FOR r IN SELECT table_name, column_name FROM information_schema.columns
-           WHERE table_schema='public' AND data_type IN ('text','character varying') LOOP
-    EXECUTE format('SELECT count(*) FROM %I WHERE %I LIKE ''/srv/old/%%''', r.table_name, r.column_name) INTO n;
-    IF n>0 THEN RAISE NOTICE '% . % -> % rows', r.table_name, r.column_name, n; END IF;
-  END LOOP; END $$;
-```
-
-(`reconcile_migration.py` check [4/4] also verifies these columns are under a
-configured root — empty strings, e.g. `nifti_path` for series with no NIfTI, count
-as "no path", not as un-migrated.)
-
-**Reset `series_cache_state`.** It is **host-specific runtime state** carried in
-the dump: rows marked `status='hot'` describe files warm on the *old* host, absent
-here, so the UI would skip warming and fail to render. Reset to cold (self-heals —
-a genuinely-warm series re-detects its files on next access):
-
-```sql
-UPDATE series_cache_state SET status='cold', warming_started_at=NULL, error_message=NULL WHERE status<>'cold';
-```
-
-**Constraint that ties this to §2:** swap only the *prefix*; keep the path
-*tail* identical. The new prefix must equal the bind-mount host source, so that
-`<new prefix>/<tail>` still maps to the same `/dicom-data/<tail>` the ported
-index expects. Mismatched tails make warmed files unreachable by Orthanc even
-though they exist on disk. (The indexer stores **full** paths in
-`indexer-plugin.db` `Files.path`. Changing a tail, as the v2.2 dataset layout
-move did, therefore needs those rows rewritten too; that is
-`move_to_dataset_layout.py`'s job, see [`dataset_layout.md`](dataset_layout.md).)
-
-> For the **macOS** runtime that follows this port (Colima instead of Docker
-> Desktop, headless LaunchDaemons, Full Disk Access for external volumes), see
-> [`../guides/deployment_on_mac.md`](../guides/deployment_on_mac.md).
-
----
+When porting an older database, complete the relative-path conversion with its original root mapping first. See the [archive volume cutover procedure](../cold_storage/archive_volumes.md#relative-path-cutover).
 
 ## 4. Verify the migration
 
@@ -260,10 +174,7 @@ the four things that a port can get wrong:
 3. **Indexer state volume** — `indexer-plugin.db` (and the OHIF SR annotations)
    are present inside the `<project>_ssc-orthanc-storage` volume (the §2 step
    that is easy to forget). Skipped with `--skip-volume` if Docker is unavailable.
-4. **Host paths re-pointed** — no row in any host-path column carries an
-   un-migrated prefix (`image_series` `dicom_dir_path`/`nifti_path`,
-   `image_study.study_path`, `series_cache_state.cache_path`, and the
-   `*_labelled` mirrors), and every recorded `dicom_archive_path` exists on disk.
+4. **Portable locations** — checks recorded archives against configured volumes and the filesystem.
 
 ```bash
 python scripts/migration/reconcile_migration.py            # full check
@@ -302,7 +213,7 @@ metadata, and the files on disk all agree after the port.
 3. rsync the archive tree to the new host paths.
 4. Set `config.toml` (storage mode + roots — the DICOM mount derives from it);
    `scripts/orthanc/dc.sh up -d`; import the volume; `scripts/orthanc/dc.sh up -d` again.
-5. Backfill `image_series` host paths (§3).
+5. Verify the mount mapping (§3).
 6. Stand up the service layer exactly as a fresh install — build the web app
    frontend and install the service units — per
    [`../guides/installation_and_deployment.md`](../guides/installation_and_deployment.md)

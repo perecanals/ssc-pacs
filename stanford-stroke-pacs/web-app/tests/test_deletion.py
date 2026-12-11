@@ -42,19 +42,19 @@ def del_study(seeded_db, tmp_path):
             cur.execute("SET app.audit_user = %s", ("tester",))
             insert_patient(cur, PATIENT_ID, "lvo")
             cur.execute(
-                "INSERT INTO image_study (patient_id, studyinstanceuid, study_type) "
-                "VALUES (%s, %s, 'CTA') ON CONFLICT DO NOTHING",
+                "INSERT INTO image_study (patient_id, studyinstanceuid, study_type, archive_volume) "
+                "VALUES (%s, %s, 'CTA', 'disk1') ON CONFLICT DO NOTHING",
                 (PATIENT_ID, STUDY_UID),
             )
             for i, suid in enumerate(SERIES_UIDS):
                 cur.execute(
                     "INSERT INTO image_series "
                     "(patient_id, studyinstanceuid, seriesinstanceuid, modality, "
-                    " seriesnumber, dicom_dir_path, dicom_archive_path) "
+                    " seriesnumber, dicom_dir_relpath, dicom_archive_relpath) "
                     "VALUES (%s, %s, %s, 'CT', %s, %s, %s) ON CONFLICT DO NOTHING",
                     (PATIENT_ID, STUDY_UID, suid, i,
-                     f"/imaging/{PATIENT_ID}/{STUDY_UID}/UNNAMED/{suid}/DICOM",
-                     f"{cold}/{PATIENT_ID}/{STUDY_UID}/UNNAMED/{suid}/DICOM.tar.zst"),
+                     f"{PATIENT_ID}/{STUDY_UID}/UNNAMED/{suid}/DICOM",
+                     f"{PATIENT_ID}/{STUDY_UID}/UNNAMED/{suid}/DICOM.tar.zst"),
                 )
                 cur.execute(
                     "INSERT INTO series_cache_state (seriesinstanceuid, status) "
@@ -277,7 +277,7 @@ def test_study_plan_uses_the_studys_volume(del_study, seeded_db, tmp_path):
         with archive_volumes_at(disk1, disk2), \
              patch.object(deletion, "DICOM_DATA_ROOT", Path("/imaging")), \
              patch.object(deletion, "orthanc_study_id", return_value=None):
-            _set_study_path(seeded_db, f"/imaging/{PATIENT_ID}/{STUDY_UID}")
+            _set_study_path(seeded_db, f"{PATIENT_ID}/{STUDY_UID}", "disk2")
             plan = deletion.build_study_deletion_plan(conn, STUDY_UID)
     finally:
         conn.close()
@@ -451,12 +451,12 @@ def test_delete_study_endpoint_ok(logged_in_client, del_study):
 # --------------------------------------------------------------------------- #
 # Dataset layout (<root>/<slug>/<patient>/<study>) — plans use stored paths
 # --------------------------------------------------------------------------- #
-def _set_study_path(seeded_db, path):
+def _set_study_path(seeded_db, path, volume="disk1"):
     conn = psycopg2.connect(**seeded_db)
     try:
         with conn.cursor() as cur:
-            cur.execute("UPDATE image_study SET study_path = %s WHERE studyinstanceuid = %s",
-                        (path, STUDY_UID))
+            cur.execute("UPDATE image_study SET study_relpath = %s, archive_volume=%s WHERE studyinstanceuid = %s",
+                        (path or None, volume, STUDY_UID))
         conn.commit()
     finally:
         conn.close()
@@ -466,7 +466,7 @@ def test_study_plan_uses_the_stored_path(del_study, seeded_db, tmp_path):
     loose, cold = tmp_path / "imaging", tmp_path / "cold"
     # Stored under crisp2 although owned by lvo (moved after ingestion): the
     # plan removes where the files are, not where the layout would put them.
-    _set_study_path(seeded_db, str(loose / "crisp2" / PATIENT_ID / STUDY_UID))
+    _set_study_path(seeded_db, str(Path("crisp2") / PATIENT_ID / STUDY_UID))
     conn = psycopg2.connect(**seeded_db)
     try:
         with patch.object(deletion, "DICOM_DATA_ROOT", loose), \
@@ -483,15 +483,16 @@ def test_study_plan_uses_the_stored_path(del_study, seeded_db, tmp_path):
     assert fallback["remove_dirs"][0] == str(loose / "lvo" / PATIENT_ID / STUDY_UID)
 
 
-def test_series_plan_prunes_up_to_the_patient_dir(del_study, seeded_db):
+def test_series_plan_prunes_up_to_the_patient_dir(del_study, seeded_db, tmp_path, monkeypatch):
+    monkeypatch.setattr(deletion, "DICOM_DATA_ROOT", Path("/imaging"))
     conn = psycopg2.connect(**seeded_db)
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "UPDATE image_series SET dicom_dir_path = %s, dicom_archive_path = %s "
+                "UPDATE image_series SET dicom_dir_relpath = %s, dicom_archive_relpath = %s "
                 "WHERE seriesinstanceuid = %s",
-                (f"/imaging/lvo/{PATIENT_ID}/{STUDY_UID}/CTA/{SERIES_UIDS[0]}/DICOM",
-                 f"/cold/lvo/{PATIENT_ID}/{STUDY_UID}/CTA/{SERIES_UIDS[0]}/DICOM.tar.zst",
+                (f"lvo/{PATIENT_ID}/{STUDY_UID}/CTA/{SERIES_UIDS[0]}/DICOM",
+                 f"lvo/{PATIENT_ID}/{STUDY_UID}/CTA/{SERIES_UIDS[0]}/DICOM.tar.zst",
                  SERIES_UIDS[0]),
             )
         conn.commit()
@@ -501,7 +502,7 @@ def test_series_plan_prunes_up_to_the_patient_dir(del_study, seeded_db):
         conn.close()
     assert plan["prune_parents"] == [
         (f"/imaging/lvo/{PATIENT_ID}/{STUDY_UID}/CTA", f"/imaging/lvo/{PATIENT_ID}"),
-        (f"/cold/lvo/{PATIENT_ID}/{STUDY_UID}/CTA", f"/cold/lvo/{PATIENT_ID}"),
+        (f"{tmp_path}/cold/lvo/{PATIENT_ID}/{STUDY_UID}/CTA", f"{tmp_path}/cold/lvo/{PATIENT_ID}"),
     ]
 
 

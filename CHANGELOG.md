@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.0 — 2026-12-11
+
+Imaging locations are portable across mounts. Studies record their archive volume and series store root-relative paths.
+Migration `0033_relative_imaging_paths` requires the coordinated [storage cutover](docs/cold_storage/archive_volumes.md#relative-path-cutover). Update direct SQL notebooks in the same window. Rollback uses the pre-cutover database backup.
+
 ## v2.27 — 2026-11-25
 
 Datasets can enable versioned study and enrollment rules from installation-owned Python packages. The PACS browser shows enrollment-specific timepoints and identifiers for shared imaging.

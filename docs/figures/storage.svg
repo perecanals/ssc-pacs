@@ -78,8 +78,8 @@
 <text class="m" x="160" y="357" style="font-size:10.5px;fill:#9a6a12;font-weight:700">DICOM.tar.zst</text>
 <line x1="249.2" y1="353.5" x2="262" y2="353.5" stroke="#eceef1" stroke-dasharray="1.5 2.5"/>
 <text class="lab" x="268" y="357">one archive, volume</text>
-<text class="lab" x="20" y="398">image_series stores both absolute paths, and readers</text>
-<text class="lab" x="20" y="411">never rebuild them: re-owning a study moves no files.</text>
+<text class="lab" x="20" y="398">Each series records paths relative to its storage roots.</text>
+<text class="lab" x="20" y="411">The study names its archive volume in image_study.</text>
 <rect x="445" y="110" width="140" height="50" rx="25" fill="#fff3d6" stroke="#e0a21f" stroke-width="1.2" filter="url(#sh)"/>
 <text class="hd" x="515.0" y="132" text-anchor="middle" style="fill:#9a6a12">Cold</text>
 <text class="lab" x="515.0" y="147" text-anchor="middle">archive only</text>
@@ -120,8 +120,8 @@
 <circle cx="1162" cy="93" r="4" fill="#c8504a"/>
 <text class="lab" x="1082" y="113" style="font-family:Menlo,monospace;font-size:8.8px">no sentinel</text>
 <text class="lab" x="1082" y="127">offline</text>
-<text class="lab" x="840" y="156">One study per volume. An offline disk disables only its</text>
-<text class="lab" x="840" y="169">own warming, deletion and backup; the service still starts.</text>
+<text class="lab" x="840" y="156">Each study uses one volume. An offline disk suspends its</text>
+<text class="lab" x="840" y="169">warming, deletion and backup.</text>
 <text class="col" x="840" y="198">BACKUPS</text>
 <rect x="840" y="211" width="50" height="17" rx="8.5" fill="#e6edf8" stroke="#2a5db0" stroke-width=".8"/>
 <text x="865" y="223.5" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#2a5db0">daily</text>

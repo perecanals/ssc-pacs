@@ -13,12 +13,7 @@ Code: `web-app/archive_volumes.py` (the single source of truth), setup tool
 - **Same layout on every volume.** Each root files imaging as
   `<root>/<dataset slug>/<patient_id>/<StudyUID>/<series desc>/<SeriesUID>/DICOM.tar.zst`,
   the same relative path as the loose tree ([dataset layout](../operations/dataset_layout.md)).
-- **The stored path is the truth.** `image_series.dicom_archive_path` is
-  absolute. The volume a series is on is the configured root that contains
-  that path (`archive_volumes.volume_for_path`, symlinks resolved). Every
-  safety check that asks "is this an archive path, and under which root?" uses
-  that one function: deletion, ingestion cleanup, the orphan sweep.
-  There is no volume column in the database and no schema migration.
+- **Stored location.** `image_study.archive_volume` names the configured archive root. Each series stores its exact `dicom_archive_relpath` below that root. `study_relpath`, `dicom_dir_relpath` and `nifti_relpath` use the separate loose root. Orthanc-managed reports have null filesystem locations.
 - **One study, one volume.** All archives of a study live on the same volume.
   A study that already exists — re-sent, overwritten, reassigned to another
   PatientID, a retry of a failed compression — goes back to the volume it is
@@ -173,7 +168,7 @@ whose sentinel is missing.
 | `verify_and_repair_archives.py` | one volume per run (`--volume`, default the default volume); refuses an offline volume |
 | `build_linked_view.py` | links point at the owner study's directory on its own volume |
 | `reconcile_migration.py` | accepts every volume's prefix |
-| `move_to_dataset_layout.py`, `repoint_host_paths.py` | **single volume only** — refuse to run while more than one is configured |
+| `move_to_dataset_layout.py` | **single volume only** — refuse to run while more than one is configured |
 
 Moving existing studies between volumes (splitting a dataset across disks) is
 not implemented yet: today a dataset is split by sending its *new* batches to
@@ -185,5 +180,13 @@ stay where they are.
 The volume → disk mapping lives partly outside the repo. On a new host:
 restore `config.toml` (the volume tables), recreate the mounts (`/etc/fstab`,
 `chattr +i` on dedicated mount points), and check each sentinel is present
-(`manage_archive_volumes.py status`). If roots moved, `repoint_host_paths.py`
-handles a single volume only (see above).
+(`manage_archive_volumes.py status`). If roots moved, update the volume roots and restart the services.
+
+## Relative path cutover
+
+1. With the old application still online, run `python scripts/migration/check_relative_paths.py` from the stack root. Resolve any nonzero counts. Rehearse on a restored database using the original host root mapping. Measure elapsed time and allow disk space for updated tables, indexes and WAL.
+2. Coordinate the maintenance window with ingestion operators and SQL notebook users. Pause filesystem jobs, drain warming and ingestion, stop the web service, and take a restorable research database backup. Record study and archive counts per volume. Keep the configured volume names and exact relative directory layout.
+3. From the stack root in the application environment, run `SSC_RELATIVE_PATH_CUTOVER=1 alembic upgrade head`. The revision repeats preflight under locks and converts base and labelled rows in one transaction. A failure rolls back the conversion.
+4. Start the new application and verify volume counts, a notebook manifest, Copy Path, a download, and a warm/OHIF read for each online disk before reopening access. If validation fails, stop the application and restore the backup with the previous release before resuming writes.
+
+Use `python scripts/admin/manage_archive_volumes.py lookup patient <patient_key>` to list an enrollment’s visible disks. Use `lookup study <StudyUID>` or `lookup series <SeriesUID>` for individual placement. The [notebook example](../guides/direct_db_access.md#imaging-manifests-on-a-mounted-copy) resolves a manifest on a collaborator’s mounts.

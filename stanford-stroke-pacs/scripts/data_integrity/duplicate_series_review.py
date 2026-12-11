@@ -35,7 +35,7 @@ def fetch_state(uids: list[str]) -> dict[str, dict]:
                 s.patient_key, s.subject_id, s.number_of_slices, s.dicom_archive_path,
                 s.dicom_dir_path, t.n_instances_scanned,
                 st.patient_id AS study_patient_id, st.patient_key AS study_patient_key
-                FROM image_series s LEFT JOIN image_study st USING(studyinstanceuid)
+                FROM resolved_image_series s LEFT JOIN resolved_image_study st USING(studyinstanceuid)
                 LEFT JOIN series_dicom_tags t USING(seriesinstanceuid)
                 WHERE s.seriesinstanceuid = ANY(%s)""", (uids,))
             state = {r["seriesinstanceuid"]: dict(r, annotations=[], study_annotations=[], enrollments=[])

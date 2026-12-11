@@ -143,7 +143,7 @@ def fetch_rows(study: str | None, dataset: str | None, scope: str = "study") -> 
                        lower(trim(regexp_replace(s.seriesdescription, '\\s+', ' ', 'g'))),
                        lower(trim(regexp_replace(s.modality, '\\s+', ' ', 'g'))),
                        s.number_of_slices, s.imageshape) AS bucket_size
-            FROM image_series s WHERE {where}
+            FROM resolved_image_series s WHERE {where}
         )
         SELECT b.*, s.acquisitiondatetime, s.acquisitiondatetime_source,
                s.pixelspacing, s.slicethickness, s.scanaxialcoverage_mm,
@@ -153,7 +153,7 @@ def fetch_rows(study: str | None, dataset: str | None, scope: str = "study") -> 
                CASE WHEN b.bucket_size > 1 THEN
                    (SELECT jsonb_object_agg(k,v) FROM jsonb_each(t.tags) kv(k,v) WHERE k = ANY(%s))
                END AS tags
-        FROM base b JOIN image_series s USING (seriesinstanceuid)
+        FROM base b JOIN resolved_image_series s USING (seriesinstanceuid)
         LEFT JOIN series_dicom_tags t USING (seriesinstanceuid)
     """
     conn = psycopg2.connect(**DB_CONFIG)

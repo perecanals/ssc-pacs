@@ -17,9 +17,11 @@ from zipstream import ZipStream
 from archive_volumes import ArchiveVolumeOffline
 from cache_manager import resolve_series_archive, untar_zst
 from common import ensure_series_access
+from config import DICOM_DATA_ROOT
 from db import get_conn
 from download_headers import content_disposition, safe_name
 from download_response import DownloadResponse
+from imaging_paths import resolved_series
 
 logger = logging.getLogger(__name__)
 _slots = threading.BoundedSemaphore(2)
@@ -36,14 +38,14 @@ def series_record(uid, scope):
             require_filesystem_series(uid)
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT patient_id, acquisitiondatetime, seriesdescription, dicom_dir_path, dicom_archive_path "
-                "FROM image_series WHERE seriesinstanceuid=%s LIMIT 1",
+                "SELECT patient_id, acquisitiondatetime, seriesdescription, dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+                "FROM resolved_image_series WHERE seriesinstanceuid=%s LIMIT 1",
                 (uid,),
             )
             row = cur.fetchone()
             if not row:
                 raise HTTPException(404, "Series not found")
-            return row
+            return resolved_series(row, DICOM_DATA_ROOT)
     finally:
         conn.close()
 
@@ -51,7 +53,7 @@ def series_record(uid, scope):
 def source_directory(row, temporary):
     offline = None
     try:
-        archive = resolve_series_archive(row.get("dicom_archive_path"), row.get("dicom_dir_path"))
+        archive = resolve_series_archive(row.get("dicom_archive_path"), row.get("dicom_dir_path"), row.get("archive_volume"), data_root=DICOM_DATA_ROOT)
     except ArchiveVolumeOffline as exc:
         archive, offline = None, exc
     if archive and archive.is_file():

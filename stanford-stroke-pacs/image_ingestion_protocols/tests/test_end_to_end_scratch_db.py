@@ -80,7 +80,7 @@ def _alembic_upgrade(database_url):
 
 
 @pytest.fixture(scope="module")
-def scratch_engine():
+def scratch_engine(roots):
     import psycopg2
     from sqlalchemy import create_engine, text
 
@@ -100,7 +100,9 @@ def scratch_engine():
     # + web-app tables) straight from the migrations — no hand-maintained mirror.
     _alembic_upgrade(scratch_url)
 
-    engine = create_engine(scratch_url)
+    from imaging_paths import path_options
+    from volume_helpers import make_volumes
+    engine = create_engine(scratch_url, connect_args={"options": path_options(roots / "dicom_root", make_volumes(roots, "cold_root"))})
     with engine.begin() as conn:
         # Ingestion requires a registered dataset (Alembic 0026).
         conn.execute(text(
@@ -177,18 +179,18 @@ def roots(tmp_path_factory):
 
 
 def _run_case(scratch, engine, patient_id, import_id=1, overwrite=False,
-              dataset="audit", case_dir=None, on_patient_mismatch="refuse"):
+              dataset="audit", case_dir=None, on_patient_mismatch="refuse", archive="cold_root", volumes=None):
     from image_ingestion_protocol import ImageIngestionProtocol
 
     proto = ImageIngestionProtocol(
         str(case_dir or scratch / "src" / patient_id), engine,
         import_id=import_id, import_label="audit_batch", dataset=dataset,
-        cold_archive_root=str(scratch / "cold_root"), compress_workers=2,
+        cold_archive_root=str(scratch / archive), compress_workers=2,
         on_patient_mismatch=on_patient_mismatch,
     )
     from volume_helpers import make_volumes
 
-    proto.archive_volumes = make_volumes(scratch, "cold_root")
+    proto.archive_volumes = volumes or make_volumes(scratch, "cold_root", "second")
     proto.base_dir = str(scratch / "dicom_root")
     return proto.execute_image_ingestion_protocol(overwrite_if_exists=overwrite)
 
@@ -215,7 +217,7 @@ def test_end_to_end_two_patients(roots, scratch_engine, capsys):
 
     with scratch_engine.begin() as conn:
         series = conn.execute(text(
-            "SELECT seriesinstanceuid, dicom_dir_path, dicom_archive_path, "
+            "SELECT seriesinstanceuid, dicom_dir_relpath, dicom_archive_relpath, "
             "number_of_slices, compressed_size_mb, decompressed_size_mb "
             "FROM image_series ORDER BY seriesinstanceuid")).mappings().all()
         studies = conn.execute(text(
@@ -230,10 +232,10 @@ def test_end_to_end_two_patients(roots, scratch_engine, capsys):
     assert len(series) == 4
     for row in series:
         # <root>/<dataset slug>/<patient_id>/<StudyUID>/… in both trees.
-        assert row["dicom_dir_path"].startswith(str(roots / "dicom_root" / "audit") + "/")
-        assert row["dicom_archive_path"].startswith(str(roots / "cold_root" / "audit") + "/")
+        assert row["dicom_dir_relpath"].startswith("audit/")
+        assert row["dicom_archive_relpath"].startswith("audit/")
         ImageIngestionProtocol._verify_archive(
-            row["dicom_archive_path"], row["number_of_slices"])
+            str(roots / "cold_root" / row["dicom_archive_relpath"]), row["number_of_slices"])
         # Sizes recorded (synthetic files are tiny -> may round to 0.0 MB).
         assert row["compressed_size_mb"] is not None
         assert row["decompressed_size_mb"] is not None
@@ -379,7 +381,7 @@ def test_study_modalities_initial_append_repeat_and_overwrite(roots, scratch_eng
     def values():
         with scratch_engine.connect() as conn:
             return conn.execute(text(
-                "SELECT modalities, import_id, import_label, study_path, acquisitiondatetime "
+                "SELECT modalities, import_id, import_label, study_relpath, acquisitiondatetime "
                 "FROM image_study WHERE studyinstanceuid = :uid"
             ), {"uid": study_uid}).one()
 
@@ -531,14 +533,14 @@ def test_linked_enrollment_resending_shared_study_keeps_owner(roots, scratch_eng
               overwrite=True)
     with scratch_engine.connect() as conn:
         study = conn.execute(text(
-            "SELECT patient_id, patient_key, subject_id, study_path FROM image_study "
+            "SELECT patient_id, patient_key, subject_id, study_relpath FROM image_study "
             "WHERE studyinstanceuid = :u"), {"u": owned}).one()
         series_owner = conn.execute(text(
             "SELECT patient_key FROM image_series WHERE seriesinstanceuid = :u"),
             {"u": series}).scalar()
     assert tuple(study)[:3] == ("11-002", "audit__11-002", "audit__11-002")
     # Filed under the owner's dataset, not the batch's (other/OL-7).
-    assert f"/audit/11-002/{owned}" in study.study_path
+    assert f"audit/11-002/{owned}" in study.study_relpath
     assert series_owner == "audit__11-002"
 
     def members():
@@ -752,3 +754,34 @@ def test_reassign_without_overwrite_is_rejected(roots, scratch_engine):
     with pytest.raises(ValueError, match="requires overwrite_if_exists"):
         _run_case(roots, scratch_engine, "RD-1", case_dir=case,
                   on_patient_mismatch="reassign")
+
+def test_concurrent_first_placement(roots, scratch_engine):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from sqlalchemy import text
+
+    study = "1.9.88"
+    cases = [_write_study(roots / "concurrent" / name, "11-001", study, study + suffix)
+             for name, suffix in (("a", ".1"), ("b", ".2"))]
+    from volume_helpers import make_volumes
+    volumes = make_volumes(roots, "cold_root", "second")
+    start = Barrier(2)
+    def ingest(case, volume):
+        start.wait(timeout=15)
+        return _run_case(roots, scratch_engine, "11-001", case_dir=case, archive=volume, volumes=volumes)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        runs = [pool.submit(ingest, case, volume)
+                for case, volume in zip(cases, ("cold_root", "second"), strict=True)]
+        for run in runs:
+            run.result(timeout=60)
+    with scratch_engine.connect() as conn:
+        stored = conn.execute(text("SELECT archive_volume, dicom_archive_relpath FROM image_series "
+                                   "JOIN image_study USING(studyinstanceuid) WHERE studyinstanceuid=:uid"),
+                              {"uid": study}).all()
+    assert len(stored) == 2 and len({name for name, tail in stored}) == 1
+    for volume, tail in stored:
+        assert (roots / volume / tail).is_file()
+        other = "second" if volume == "cold_root" else "cold_root"
+        assert not (roots / other / tail).exists()

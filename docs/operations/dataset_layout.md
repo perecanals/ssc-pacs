@@ -26,8 +26,8 @@ volume ([archive volumes](../cold_storage/archive_volumes.md)).
   loose tree as `/dicom-data/<slug>/<patient_id>/…`.
 
 The **stored** paths are the source of truth for where a study is:
-`image_study.study_path`, `image_series.dicom_dir_path` / `dicom_archive_path`
-and `series_cache_state.cache_path`. Every reader follows them: warm and evict,
+`image_study.study_relpath`, `image_series.dicom_dir_relpath` / `dicom_archive_relpath`
+and the study’s `archive_volume`. Every reader follows them: warm and evict,
 deletion, downloads, indexing, and new series appended to an existing study.
 `web-app/storage_layout.py` defines where a study *should* be. A study whose
 stored path differs is **misplaced**. It still works, but the audit reports it:
@@ -71,8 +71,8 @@ For each study, three steps run in order. Each is written to a journal at
    - Attachments resolve uuid → instanceId (a hash of the DICOM UIDs) → path,
      so this is all Orthanc needs; `orthanc_db` stores no paths.
 3. **stanford-stroke.** It rewrites the stored path columns in one transaction:
-   `image_study.study_path`, `image_series.dicom_dir_path`, `nifti_path` and
-   `dicom_archive_path`, `series_cache_state.cache_path`, and the `*_labelled`
+   `image_study.study_relpath`, `image_series.dicom_dir_relpath`, `nifti_relpath` and
+   `dicom_archive_relpath`, and the `*_labelled`
    mirrors. An audit runs before commit.
 
 If any step fails, the script undoes the earlier ones: it rolls the DB back,

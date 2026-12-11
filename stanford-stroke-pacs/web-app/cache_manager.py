@@ -38,6 +38,8 @@ from archive_volumes import (
     ArchiveVolumeOffline,
     configured_volumes,
     default_volume,
+    get_volume,
+    require_online,
     status,
     volume_for_path,
 )
@@ -50,6 +52,7 @@ from config import (
     WARMING_TIMEOUT_MINUTES,
 )
 from db import get_conn
+from imaging_paths import resolve_imaging_path, resolved_series
 from metrics import cold_storage_evict_total
 from orthanc_client import (
     orthanc_series_id,
@@ -156,10 +159,10 @@ def archive_path_for_series_dir(dicom_dir: Path, data_root: Path, cold_root: Pat
     dicom_dir = dicom_dir.resolve()
     data_root = data_root.resolve()
     rel = dicom_dir.relative_to(data_root)
-    return cold_root / rel.parent / f"{rel.name}.tar.zst"
+    return resolve_imaging_path(cold_root, str(rel.parent / f"{rel.name}.tar.zst"))
 
 
-def resolve_series_archive(dicom_archive_path: str | None, dicom_dir_path: str | None) -> Path | None:
+def resolve_series_archive(dicom_archive_path: str | None, dicom_dir_path: str | None, archive_volume: str | None = None, *, data_root: Path | None = None) -> Path | None:
     """The series' archive file: the stored path, else its twin on any volume.
 
     Raises :class:`ArchiveVolumeOffline` when the stored archive is missing
@@ -167,6 +170,14 @@ def resolve_series_archive(dicom_archive_path: str | None, dicom_dir_path: str |
     misleading "no archive". Otherwise returns a Path (possibly not a file;
     callers check ``is_file()``) or None.
     """
+    if archive_volume:
+        volume = get_volume(archive_volume)
+        require_online(volume)
+        if dicom_archive_path:
+            return Path(dicom_archive_path)
+        if dicom_dir_path:
+            return archive_path_for_series_dir(Path(dicom_dir_path), data_root or DICOM_DATA_ROOT, volume.root)
+        return None
     if dicom_archive_path:
         p = Path(dicom_archive_path)
         if p.is_file():
@@ -336,11 +347,11 @@ def _study_path(study_uid: str) -> str | None:
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT study_path FROM image_study WHERE studyinstanceuid = %s",
+                "SELECT study_relpath FROM image_study WHERE studyinstanceuid = %s",
                 (study_uid,),
             )
             row = cur.fetchone()
-            return row[0] if row and row[0] else None
+            return str(resolve_imaging_path(DICOM_DATA_ROOT, row[0])) if row and row[0] else None
     finally:
         conn.close()
 
@@ -374,7 +385,7 @@ def _estimate_for_series_rows(series_rows: list[dict[str, Any]]) -> dict[str, An
         dp = r.get("dicom_dir_path")
         if dp and _is_series_dir_warm(dp):
             continue
-        arch = resolve_series_archive(r.get("dicom_archive_path"), r.get("dicom_dir_path"))
+        arch = resolve_series_archive(r.get("dicom_archive_path"), r.get("dicom_dir_path"), r.get("archive_volume"))
         if arch and arch.is_file():
             archives_to_extract.append((r["dicom_dir_path"], arch))
 
@@ -402,14 +413,14 @@ def estimate_warm_disk_space(studyinstanceuid: str) -> dict[str, Any] | None:
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT dicom_dir_path, dicom_archive_path "
-                "FROM image_series WHERE studyinstanceuid = %s",
+                "SELECT dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+                "FROM resolved_image_series WHERE studyinstanceuid = %s",
                 (studyinstanceuid,),
             )
             series_rows = cur.fetchall()
     finally:
         conn.close()
-    return _estimate_for_series_rows([dict(r) for r in series_rows])
+    return _estimate_for_series_rows([resolved_series(r, DICOM_DATA_ROOT) for r in series_rows])
 
 
 def estimate_warm_series_disk_space(series_uids: list[str]) -> dict[str, Any] | None:
@@ -420,14 +431,14 @@ def estimate_warm_series_disk_space(series_uids: list[str]) -> dict[str, Any] | 
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT dicom_dir_path, dicom_archive_path "
-                "FROM image_series WHERE storage_source = 'filesystem' AND seriesinstanceuid = ANY(%s)",
+                "SELECT dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+                "FROM resolved_image_series WHERE storage_source = 'filesystem' AND seriesinstanceuid = ANY(%s)",
                 (list(series_uids),),
             )
             series_rows = cur.fetchall()
     finally:
         conn.close()
-    return _estimate_for_series_rows([dict(r) for r in series_rows])
+    return _estimate_for_series_rows([resolved_series(r, DICOM_DATA_ROOT) for r in series_rows])
 
 
 # ---------------------------------------------------------------------------
@@ -446,8 +457,8 @@ def get_series_cache_status(seriesinstanceuid: str) -> dict[str, Any]:
                 return {**_COLD_STATUS_ROW, "status": "hot"}
             cur.execute(
                 "SELECT status, error_message, warmed_at, last_accessed_at, "
-                "       warming_started_at, cache_path "
-                "FROM series_cache_state WHERE seriesinstanceuid = %s",
+                "       warming_started_at, CASE WHEN status='hot' THEN s.dicom_dir_path END AS cache_path "
+                "FROM series_cache_state LEFT JOIN resolved_image_series s USING (seriesinstanceuid) WHERE seriesinstanceuid = %s",
                 (seriesinstanceuid,),
             )
             row = cur.fetchone()
@@ -774,7 +785,7 @@ def _warm_one_series(cur, conn, seriesinstanceuid: str, row: dict[str, Any] | No
     dir_path = row.get("dicom_dir_path") if row else None
     offline: ArchiveVolumeOffline | None = None
     try:
-        archive = resolve_series_archive(row.get("dicom_archive_path"), dir_path) if row else None
+        archive = resolve_series_archive(row.get("dicom_archive_path"), dir_path, row.get("archive_volume")) if row else None
     except ArchiveVolumeOffline as exc:
         archive, offline = None, exc
 
@@ -886,10 +897,10 @@ def _warm_one_series(cur, conn, seriesinstanceuid: str, row: dict[str, Any] | No
         """
         UPDATE series_cache_state
         SET status = 'hot', warmed_at = now(), last_accessed_at = now(),
-            cache_path = %s, error_message = NULL, warming_started_at = NULL
+            error_message = NULL, warming_started_at = NULL
         WHERE seriesinstanceuid = %s
         """,
-        (dir_path, seriesinstanceuid),
+        (seriesinstanceuid,),
     )
     conn.commit()
     # The series is hot and its files are on disk — the only moment the
@@ -921,12 +932,12 @@ def warm_series(series_uids: list[str]) -> dict[str, Any]:
     cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
     try:
         cur.execute(
-            "SELECT seriesinstanceuid, studyinstanceuid, dicom_dir_path, "
-            "dicom_archive_path "
-            "FROM image_series WHERE storage_source = 'filesystem' AND seriesinstanceuid = ANY(%s)",
+            "SELECT seriesinstanceuid, studyinstanceuid, dicom_dir_relpath, "
+            "dicom_archive_relpath, archive_volume "
+            "FROM resolved_image_series WHERE storage_source = 'filesystem' AND seriesinstanceuid = ANY(%s)",
             (list(series_uids),),
         )
-        meta = {r["seriesinstanceuid"]: dict(r) for r in cur.fetchall()}
+        meta = {r["seriesinstanceuid"]: resolved_series(r, DICOM_DATA_ROOT) for r in cur.fetchall()}
 
         total_extract = 0.0
         warm_count = 0
@@ -1027,7 +1038,7 @@ def evict_series(series_uids: list[str]) -> dict[str, Any]:
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT seriesinstanceuid, dicom_dir_path FROM image_series "
+                "SELECT seriesinstanceuid, dicom_dir_relpath FROM image_series "
                 "WHERE storage_source = 'filesystem' AND seriesinstanceuid = ANY(%s)",
                 (list(series_uids),),
             )
@@ -1045,7 +1056,7 @@ def evict_series(series_uids: list[str]) -> dict[str, Any]:
         lock_cur = conn.cursor()
         try:
             for row in rows:
-                dp = row.get("dicom_dir_path")
+                dp = resolved_series(row, DICOM_DATA_ROOT).get("dicom_dir_path")
                 if not dp:
                     continue
                 suid = row["seriesinstanceuid"]

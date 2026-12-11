@@ -125,7 +125,7 @@ def misplaced_studies(cur, data_root: Path) -> list[dict]:
     ``current`` (the stored loose study dir) and ``expected``.
     """
     cur.execute(
-        "SELECT studyinstanceuid, patient_key, patient_id, study_path FROM image_study "
+        "SELECT studyinstanceuid, patient_key, patient_id, study_path FROM resolved_image_study "
         "WHERE coalesce(study_path, '') <> '' ORDER BY patient_key, studyinstanceuid"
     )
     out = []

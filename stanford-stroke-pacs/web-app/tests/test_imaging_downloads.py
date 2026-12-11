@@ -21,6 +21,11 @@ UID = "1.2.3.4.5.6"
 
 @pytest.fixture()
 def imaging(client, tmp_path, monkeypatch):
+    import config
+    from tests.volume_helpers import volume_set
+    monkeypatch.setattr(config, "ARCHIVE_VOLUMES", volume_set(tmp_path / "archive"))
+    monkeypatch.setattr(downloads, "DICOM_DATA_ROOT", tmp_path)
+    database.records("UPDATE image_study SET archive_volume='disk1' WHERE studyinstanceuid='1.2.3.4.5'")
     source = tmp_path / "CTA^é³测试 'scan'"
     source.mkdir()
     for z in range(3):
@@ -51,13 +56,13 @@ def imaging(client, tmp_path, monkeypatch):
         ds.PixelData = np.full((4, 5), z + 10, dtype=np.int16).tobytes()
         ds.save_as(ds.filename, enforce_file_format=True)
     before = database.records(
-        "SELECT dicom_dir_path, dicom_archive_path, seriesdescription FROM image_series WHERE seriesinstanceuid=%s",
+        "SELECT dicom_dir_relpath, dicom_archive_relpath, seriesdescription FROM image_series WHERE seriesinstanceuid=%s",
         (UID,),
         one=True,
     )
     database.records(
-        "UPDATE image_series SET dicom_dir_path=%s, dicom_archive_path=NULL, seriesdescription=%s WHERE seriesinstanceuid=%s",
-        (str(source), 'CTA^é³测试 "quoted"\r\nname', UID),
+        "UPDATE image_series SET dicom_dir_relpath=%s, dicom_archive_relpath=NULL, seriesdescription=%s WHERE seriesinstanceuid=%s",
+        (source.name, 'CTA^é³测试 "quoted"\r\nname', UID),
     )
     database.records("UPDATE users SET is_staff=true WHERE username=ANY(%s)", ([USER_CRISP, USER_NONE],))
     spool = tmp_path / "temporary"
@@ -69,9 +74,10 @@ def imaging(client, tmp_path, monkeypatch):
         yield client, source, spool
     finally:
         database.records(
-            "UPDATE image_series SET dicom_dir_path=%s, dicom_archive_path=%s, seriesdescription=%s WHERE seriesinstanceuid=%s",
-            (before["dicom_dir_path"], before["dicom_archive_path"], before["seriesdescription"], UID),
+            "UPDATE image_series SET dicom_dir_relpath=%s, dicom_archive_relpath=%s, seriesdescription=%s WHERE seriesinstanceuid=%s",
+            (before["dicom_dir_relpath"], before["dicom_archive_relpath"], before["seriesdescription"], UID),
         )
+        database.records("UPDATE image_study SET archive_volume=NULL WHERE studyinstanceuid='1.2.3.4.5'")
         database.records("UPDATE users SET is_staff=false WHERE username=ANY(%s)", ([USER_CRISP, USER_NONE],))
 
 
@@ -99,10 +105,10 @@ def test_download_permission_boundary(imaging, monkeypatch, format):
 def test_unicode_download_and_real_nifti_geometry(imaging, tmp_path, cold, format):
     client, source, spool = imaging
     if cold:
-        archive = tmp_path / "CTA^é³.tar.zst"
+        archive = tmp_path / "archive" / "CTA^é³.tar.zst"
         subprocess.run(["tar", "--zstd", "-cf", str(archive), "-C", str(source), "."], check=True, capture_output=True)
         database.records(
-            "UPDATE image_series SET dicom_archive_path=%s WHERE seriesinstanceuid=%s", (str(archive), UID)
+            "UPDATE image_series SET dicom_archive_relpath=%s WHERE seriesinstanceuid=%s", (archive.name, UID)
         )
     login_as(client, USER_CRISP)
     response = client.get(f"/api/series/{UID}/{format}")

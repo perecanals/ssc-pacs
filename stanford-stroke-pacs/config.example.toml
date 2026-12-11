@@ -15,7 +15,7 @@
 mode = "legacy"
 # REQUIRED — uncompressed DICOM tree Orthanc indexes. In cold_path_cache mode this
 # doubles as the warm cache: archives are extracted back here on warm (the path each
-# series records in image_series.dicom_dir_path lives under this root).
+# series records in image_series.dicom_dir_relpath is relative to this root).
 dicom_data_root = "/path/to/imaging_data"
 # REQUIRED — at least one archive volume (see [storage.archive_volumes.*] at the
 # end of this section). With more than one, name the volume new studies go to

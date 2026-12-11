@@ -23,19 +23,17 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from archive_volumes import ArchiveVolume, ArchiveVolumeError, volume_of_archives
+from archive_volumes import ArchiveVolume
+from imaging_paths import resolve_imaging_path
 from storage_layout import study_relpath
 
 # Every membership: an enrollment and a study it sees without owning it.
 _SHARED_SQL = """
-SELECT p.patient_key, p.dataset_slug, p.patient_id, st.studyinstanceuid, st.study_path,
-       (SELECT array_agg(s.dicom_archive_path) FROM image_series s
-        WHERE s.studyinstanceuid = st.studyinstanceuid
-          AND coalesce(s.dicom_archive_path, '') <> '') AS archive_paths
+SELECT p.patient_key, p.dataset_slug, p.patient_id, st.studyinstanceuid, st.study_relpath, st.archive_volume
 FROM (SELECT pt.*, d.slug AS dataset_slug FROM patient pt JOIN dataset d ON d.name = pt.dataset) p
 JOIN study_member m ON m.patient_key = p.patient_key
 JOIN image_study st ON st.studyinstanceuid = m.studyinstanceuid
-WHERE coalesce(st.study_path, '') <> ''
+WHERE coalesce(st.study_relpath, '') <> ''
 ORDER BY p.patient_key, st.studyinstanceuid
 """
 
@@ -50,20 +48,13 @@ def desired_links(cur, data_root: Path, volumes: dict[str, ArchiveVolume],
     cur.execute(_SHARED_SQL)
     out: dict[Path, Path] = {}
     for row in cur.fetchall():
-        _key, slug, pid, uid, study_path, archive_paths = (
+        _key, slug, pid, uid, tail, name = (
             (row["patient_key"], row["dataset_slug"], row["patient_id"],
-             row["studyinstanceuid"], row["study_path"], row["archive_paths"])
+             row["studyinstanceuid"], row["study_relpath"], row["archive_volume"])
             if isinstance(row, dict) else row
         )
-        try:
-            rel = Path(study_path).relative_to(data_root)
-        except ValueError:
-            continue  # stored outside the loose root: nothing to point at
-        try:
-            vol = volume_of_archives(archive_paths or [], volumes) or default
-        except ArchiveVolumeError:
-            continue  # inconsistent study: reported by the audits, not linked
-        out[study_relpath(slug, pid, uid)] = vol.root / rel
+        volume = volumes[name] if name else default
+        out[study_relpath(slug, pid, uid)] = resolve_imaging_path(volume.root, tail)
     return out
 
 

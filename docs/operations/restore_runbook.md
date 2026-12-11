@@ -344,3 +344,5 @@ dropdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$DEST"
 Run this drill quarterly. **A re-drill is due** — the last recorded run
 predates the current platform migration (different service manager, backup
 root, and PostgreSQL install). Update the table after each run.
+
+After restoring the research database on a different host, map its volume names and loose root in the target configuration. See the [host migration procedure](cluster_migration.md#3-configure-the-target-roots).

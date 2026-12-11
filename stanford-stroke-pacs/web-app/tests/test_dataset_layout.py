@@ -95,7 +95,8 @@ def roots(tmp_path):
 def legacy_tree(seeded_db, roots):
     """P-LAY's two people filed under one pre-v2.2 folder, on disk and in the DB."""
     data_root, cold_root = roots
-    conn = psycopg2.connect(**seeded_db)
+    from imaging_paths import path_options
+    conn = psycopg2.connect(**{**seeded_db, "options": path_options(data_root, _vols(cold_root)[0])})
     with conn.cursor() as cur:
         insert_patient(cur, PID, "lvo")
         insert_patient(cur, PID, "crisp2")
@@ -105,14 +106,14 @@ def legacy_tree(seeded_db, roots):
             archive = cold_root / PID / uid / "CTA" / SERIES[uid] / "DICOM.tar.zst"
             cur.execute(
                 "INSERT INTO image_study (patient_id, patient_key, subject_id, studyinstanceuid, "
-                "study_path) VALUES (%s, %s, %s, %s, %s)", (PID, key, key, uid, str(study)))
+                "archive_volume, study_relpath) VALUES (%s, %s, %s, %s, 'disk1', %s)", (PID, key, key, uid, str(study.relative_to(data_root))))
             cur.execute(
                 "INSERT INTO image_series (patient_id, patient_key, subject_id, studyinstanceuid, "
-                "seriesinstanceuid, dicom_dir_path, dicom_archive_path) "
+                "seriesinstanceuid, dicom_dir_relpath, dicom_archive_relpath) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                (PID, key, key, uid, SERIES[uid], str(series), str(archive)))
-            cur.execute("INSERT INTO series_cache_state (seriesinstanceuid, status, cache_path) "
-                        "VALUES (%s, 'hot', %s)", (SERIES[uid], str(series)))
+                (PID, key, key, uid, SERIES[uid], str(series.relative_to(data_root)), str(archive.relative_to(cold_root))))
+            cur.execute("INSERT INTO series_cache_state (seriesinstanceuid, status) "
+                        "VALUES (%s, 'hot')", (SERIES[uid],))
             archive.parent.mkdir(parents=True)
             archive.write_bytes(b"zst")
         # STUDY_A is warm (loose files present); STUDY_B is evicted.
@@ -178,8 +179,8 @@ def _plan(conn, roots):
 def _stored(conn):
     with conn.cursor() as cur:
         cur.execute("SELECT st.studyinstanceuid, st.study_path, s.dicom_dir_path, "
-                    "s.dicom_archive_path, c.cache_path FROM image_study st "
-                    "JOIN image_series s USING (studyinstanceuid) "
+                    "s.dicom_archive_path FROM resolved_image_study st "
+                    "JOIN resolved_image_series s USING (studyinstanceuid) "
                     "JOIN series_cache_state c USING (seriesinstanceuid) "
                     "WHERE st.studyinstanceuid = ANY(%s) ORDER BY 1", (list(OWNER),))
         rows = cur.fetchall()
@@ -226,7 +227,7 @@ class TestMove:
 
         a, b = _stored(legacy_tree)
         assert a[1] == str(data_root / "lvo" / PID / STUDY_A)
-        assert a[2] == a[4] == f"{a[1]}/CTA/{SERIES[STUDY_A]}/DICOM"
+        assert a[2] == f"{a[1]}/CTA/{SERIES[STUDY_A]}/DICOM"
         assert a[3] == str(cold_root / "lvo" / PID / STUDY_A / "CTA" / SERIES[STUDY_A]
                            / "DICOM.tar.zst")
         assert b[1] == str(data_root / "crisp2" / PID / STUDY_B)
@@ -253,7 +254,7 @@ class TestMove:
                                                    tmp_path, monkeypatch):
         before_db, before_idx = _stored(legacy_tree), _paths(index_db)
 
-        def broken(cur, moves):
+        def broken(cur, moves, data_root, cold_root):
             raise RuntimeError("db audit failed")
 
         monkeypatch.setattr(mover, "rewrite_db", broken)

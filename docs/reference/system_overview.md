@@ -182,7 +182,7 @@ One PostgreSQL server hosts both. Connection params and credentials are in
 │  ├── image_study           (study level)         │
 │  └── image_series          (series level)        │
 │       ├── dicom_dir_path                         │
-│       ├── dicom_archive_path   ← cold storage    │
+│       ├── dicom_archive_relpath ← cold storage    │
 │       ├── nifti_path           (legacy mode only)│
 │       └── import_id, import_label                │
 │                                                  │
@@ -230,12 +230,7 @@ Both roots come from `config.toml` `[storage]` (see
                 └── DICOM.tar.zst        ← dicom_archive_path
 ```
 
-The archive path deterministically mirrors the loose path — swap
-`dicom_data_root` for the study's archive volume root and replace the leaf
-`DICOM/` with `DICOM.tar.zst`. That makes `resolve_series_archive()` work
-without a DB lookup when `dicom_archive_path` is NULL (it tries the twin on
-every configured volume). The volume a stored `dicom_archive_path` is on is
-the configured root containing it ([archive volumes](../cold_storage/archive_volumes.md)).
+The archive layout mirrors the loose tree. The application resolves the stored archive path relative to the volume named by `image_study.archive_volume`. Warming extracts into the recorded loose directory below `dicom_data_root`. [Archive volumes](../cold_storage/archive_volumes.md)
 
 Archive format: flat — DICOM files sit at the archive root, no `DICOM/`
 directory wrapper.

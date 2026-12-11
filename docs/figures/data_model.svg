@@ -106,11 +106,11 @@
 <line x1="278" y1="500" x2="494" y2="500" stroke="#f1ebf7"/>
 <text class="m" x="308" y="512">timepoint, episode</text>
 <line x1="278" y1="517" x2="494" y2="517" stroke="#f1ebf7"/>
-<text class="m" x="308" y="529">study_path</text>
+<text class="m" x="308" y="529">study_relpath</text>
 <text class="ty" x="491" y="529" text-anchor="end">text</text>
 <line x1="278" y1="534" x2="494" y2="534" stroke="#f1ebf7"/>
-<text class="m" x="308" y="546">compressed_size_mb</text>
-<text class="ty" x="491" y="546" text-anchor="end">float</text>
+<text class="m" x="308" y="546">archive_volume</text>
+<text class="ty" x="491" y="546" text-anchor="end">text</text>
 </g>
 <g><rect x="270" y="598" width="230" height="170" rx="5" fill="#fff" stroke="#b78ae0" filter="url(#sh)"/>
 <path d="M275,598.5 h220 a4.5,4.5 0 0 1 4.5,4.5 v21 h-229 v-21 a4.5,4.5 0 0 1 4.5,-4.5z" fill="#f3e9fb"/>
@@ -137,10 +137,10 @@
 <text class="m" x="308" y="722">number_of_slices</text>
 <text class="ty" x="491" y="722" text-anchor="end">int</text>
 <line x1="278" y1="727" x2="494" y2="727" stroke="#f1ebf7"/>
-<text class="m" x="308" y="739">dicom_dir_path</text>
+<text class="m" x="308" y="739">dicom_dir_relpath</text>
 <text class="ty" x="491" y="739" text-anchor="end">text</text>
 <line x1="278" y1="744" x2="494" y2="744" stroke="#f1ebf7"/>
-<text class="m" x="308" y="756">dicom_archive_path</text>
+<text class="m" x="308" y="756">dicom_archive_relpath</text>
 <text class="ty" x="491" y="756" text-anchor="end">text</text>
 </g>
 <path class="er" d="M385,189 V229" marker-start="url(#one)" marker-end="url(#many)"/>
@@ -365,7 +365,7 @@
 <text class="lab" x="790" y="623" text-anchor="middle">pivot</text>
 <rect x="870" y="725" width="310" height="126" rx="6" fill="#f6f7f9" stroke="#d4d8de"/>
 <text class="col" x="884" y="745">A COHORT IS ONE QUERY</text>
-<text class="m" x="884" y="765.0" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">SELECT</tspan> s.seriesinstanceuid, s.dicom_archive_path</text>
+<text class="m" x="884" y="765.0" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">SELECT</tspan> s.seriesinstanceuid, s.dicom_archive_relpath</text>
 <text class="m" x="884" y="776.2" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">FROM</tspan> patient_labelled p</text>
 <text class="m" x="884" y="787.4" style="font-size:8.6px" xml:space="preserve"><tspan style="fill:#7e3bb3;font-weight:700">JOIN</tspan> study_visibility v</text>
 <text class="m" x="884" y="798.6" style="font-size:8.6px" xml:space="preserve">  <tspan style="fill:#7e3bb3;font-weight:700">ON</tspan> v.patient_key = p.patient_key</text>

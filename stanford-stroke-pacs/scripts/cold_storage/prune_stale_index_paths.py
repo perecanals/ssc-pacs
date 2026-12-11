@@ -194,7 +194,7 @@ def db_series_dirs(conn, patient: str, host_root: str, container_root: str) -> d
     out: dict[str, str] = {}
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
-            "SELECT seriesinstanceuid, dicom_dir_path FROM image_series "
+            "SELECT seriesinstanceuid, dicom_dir_path FROM resolved_image_series "
             "WHERE patient_id = %s AND dicom_dir_path IS NOT NULL "
             "  AND dicom_dir_path <> ''",
             (patient,),

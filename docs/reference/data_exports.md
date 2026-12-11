@@ -136,7 +136,7 @@ inactivity; after signing in again, users can find their jobs in history.
 - `series_dicom_tags`
 
 Only existing, granted ordinary tables are listed. Staff and admins see the same
-column catalog, including storage-path metadata in the labelled mirrors.
+column catalog, including the relative storage locations in the labelled mirrors. For saved reports and downloadable manifests, Data Exports also computes the original host-path fields using the current mount configuration.
 Navigator's copy-path controls remain admin-only. New tables are never exposed
 automatically.
 

@@ -22,10 +22,10 @@ T(270, 229, 230, "patient", [("PK", "patient_key", "text"), (None, "patient_id",
   (None, "subject_id", "text"), (None, "stroke_date", "ts"), (None, "import_label", "text")], "ing", "one per enrollment")
 T(270, 405, 230, "image_study", [("PK", "studyinstanceuid", "text"), ("FK", "patient_key", "owner"),
   (None, "subject_id", "text"), (None, "modalities", "text[]"), (None, "timepoint, episode", ""),
-  (None, "study_path", "text"), (None, "compressed_size_mb", "float")], "ing")
+  (None, "study_relpath", "text"), (None, "archive_volume", "text")], "ing")
 T(270, 598, 230, "image_series", [("PK", "seriesinstanceuid", "text"), ("FK", "studyinstanceuid", "text"),
   ("FK", "patient_key", "owner"), (None, "modality", "text"), (None, "series_label", "CTA_1"),
-  (None, "number_of_slices", "int"), (None, "dicom_dir_path", "text"), (None, "dicom_archive_path", "text")], "ing")
+  (None, "number_of_slices", "int"), (None, "dicom_dir_relpath", "text"), (None, "dicom_archive_relpath", "text")], "ing")
 # spine links: one -> many
 for y1, y2 in [(189, 229), (365, 405), (558, 598)]:
     b.append(f'<path class="er" d="M385,{y1} V{y2}" marker-start="url(#one)" marker-end="url(#many)"/>')
@@ -96,7 +96,7 @@ b.append(text(790, 623, "pivot", "lab", "middle"))
 # a cohort in one query
 b.append('<rect x="870" y="725" width="310" height="126" rx="6" fill="#f6f7f9" stroke="#d4d8de"/>')
 b.append(text(884, 745, "A COHORT IS ONE QUERY", "col"))
-sql = ["SELECT s.seriesinstanceuid, s.dicom_archive_path", "FROM patient_labelled p",
+sql = ["SELECT s.seriesinstanceuid, s.dicom_archive_relpath", "FROM patient_labelled p",
        "JOIN study_visibility v", "  ON v.patient_key = p.patient_key", "JOIN image_series_labelled s",
        "  ON s.studyinstanceuid = v.studyinstanceuid", "WHERE p.dataset = 'CRISP2/LVO'", "  AND s.series_label = 'CTA_1';"]
 kw = ("SELECT", "FROM", "JOIN", "ON", "WHERE", "AND")

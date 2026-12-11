@@ -19,7 +19,7 @@ from data_exports.access import artifact_in_scope, get_access
 from data_exports.exports import SERIALIZATION, ExportWorker, text_value
 from data_exports.policy import RELATIONSHIPS
 from data_exports.query import build_query, validate_sql
-from data_exports.scope import apply_dataset_scope
+from data_exports.scope import apply_dataset_scope, needs_host_paths
 from data_exports.settings import load_settings
 from download_headers import content_disposition, safe_name
 from download_response import DownloadResponse
@@ -163,7 +163,7 @@ def prepare(spec, scope=None):
         else:
             raise ValueError("Choose builder or SQL mode")
         base_sql, base_parameters = query, params
-        if spec.dataset is not None or scope is not None:
+        if spec.dataset is not None or scope is not None or needs_host_paths(query):
             with database.reader() as conn, conn.cursor() as cur:
                 source = cur.mogrify(query, params or None).decode("utf-8")
                 literal = cur.mogrify("%s", (spec.dataset,)).decode("utf-8") if spec.dataset is not None else None

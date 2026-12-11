@@ -202,7 +202,7 @@ def _get_db_series(conn) -> list[dict[str, Any]]:
             "SELECT seriesinstanceuid, studyinstanceuid, patient_id, "
             "       modality, seriesdescription, dicom_dir_path, "
             "       dicom_archive_path "
-            "FROM image_series "
+            "FROM resolved_image_series "
             "WHERE seriesinstanceuid IS NOT NULL "
             "ORDER BY patient_id, studyinstanceuid, seriesinstanceuid"
         )

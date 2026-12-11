@@ -15,6 +15,8 @@ import psycopg2
 import psycopg2.pool
 from dotenv import load_dotenv
 
+from imaging_paths import database_path_options
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(_REPO_ROOT / ".env")
 
@@ -40,6 +42,7 @@ def require_env(name: str) -> str:
 
 
 DB_CONFIG: dict[str, str] = dict(
+    options=database_path_options(),
     host=os.getenv("DB_HOST", "localhost"),
     port=os.getenv("DB_PORT", "5432"),
     dbname=os.getenv("DB_NAME", "stanford-stroke"),

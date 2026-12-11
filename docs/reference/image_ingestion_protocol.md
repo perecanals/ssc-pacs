@@ -235,7 +235,7 @@ the tar.
 | 8 | `compress_cold_archives` | **Only in `cold_path_cache` mode** (an archive volume resolved). For each series, creates `{archive_volume_root}/.../DICOM.tar.zst` on its study's volume (the batch's volume for a new study; the volume it is already on for an existing one). Sets `dicom_archive_path` on each row. **Per-series strict, batch soft**: each archive is built to a `.tmp` sibling, verified against the loose files by filename and complete byte content, and atomically renamed. A failure on one series does NOT abort the case; the loop continues and failures are collected. After the loop, a WARNING is printed summarizing `N/M` failed, and a JSON report is written to `image_ingestion_protocols/logs/compression_failures_<timestamp>.json` (includes seriesinstanceuid, studyinstanceuid, dicom_dir_path, error, plus `pinned_study_archive_roots` — the volume root each study was pinned to). Failed rows keep `dicom_archive_path = NULL` — retriable via `scripts/cold_storage/archive_all_series.py --patient <id>`. Idempotent: existing archives are reused only when their filenames and complete byte contents match the loose files; matching file counts alone are insufficient. Mismatched or corrupt archives are rebuilt, and the previous archive remains in place until its replacement passes verification. |
 | 9 | `create_nifti_files` | In `legacy` mode: runs DICOM→NIFTI conversion for select series and writes `{seriesUID}/NIFTI/image.nii.gz`. In `cold_path_cache` mode (production): **skipped by design** — NIFTIs would orphan once their sibling loose DICOMs are cleaned up. The conversion code is kept-dormant-by-design (available for a future legacy-style run); generate NIFTIs on demand via `scripts/dicom/dicom_to_nifti.py` (see [`../recipes/dicom_processing.md`](../recipes/dicom_processing.md)). |
 | 10 | `format_column_names` | Normalizes DataFrame column names, including adding `dicom_archive_path` to the set of columns to upsert |
-| 11 | `_require_import_id_columns` / `_require_import_label_columns` / `_require_number_of_slices_column` / `_require_dicom_archive_path_column` | Auto-DDL: `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for any columns the protocol writes that don't yet exist. Safe to run against a fresh DB. |
+| 11 | `_require_import_id_columns` / `_require_import_label_columns` / `_require_number_of_slices_column` | Auto-DDL: `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for any columns the protocol writes that don't yet exist. Safe to run against a fresh DB. |
 | 12 | `update_postgres_tables` | Upserts `image_series`, `image_study`, then `patient` — all in one transaction. Ownership (`patient_key`/`subject_id`) is written on insert only: a re-ingest never moves it. `_upsert_patient` registers one enrollment per (batch `dataset`, PatientID) — a new one is its own subject — **imaging-derived only** (no clinical join): `stroke_date = MIN(acquisitiondatetime)` over the studies each enrollment sees (owned or member), refreshed for the incoming enrollments and every enrollment that sees a study this case wrote; `import_id`/`import_label` keep the **origin** (first-seen, preserved on conflict). Then series ranks (`NCCT_1`, …, a window per owning enrollment) and, for the touched people, episodes/timepoints grouped per owning enrollment (`subject_timepoints.recompute_subject_timepoints`). As a belt-and-suspenders guard, `_upsert_dataframe` drops any rows duplicated on the conflict key (keep-last, with a WARNING) before the INSERT — so a stray duplicate can never again roll back a whole case via `CardinalityViolation` (`ON CONFLICT DO UPDATE` cannot touch the same target twice). |
 | 13 | `verify_ingested_case` + `delete_original_case_dir` | **Only if `delete_originals_after_verification=true`.** Iterates the recorded source→dest pairs (so it survives the collision-rename case), byte-compares each copied file against its source, then removes the source case directory. |
 
@@ -519,7 +519,7 @@ Driven by `config.toml` `[storage].mode = "legacy"`; leave the YAML's
 source DICOMs
   → copy to {dicom_data_root}/... (loose files)
   → NIFTI alongside
-  → upsert image_study / image_series (dicom_archive_path stays NULL)
+  → upsert image_study / image_series (dicom_archive_relpath stays NULL)
 ```
 
 Legacy mode relies on the Folder Indexer picking up new loose files. Note the
@@ -540,7 +540,7 @@ source DICOMs
   → copy to {dicom_data_root}/... (loose files)
   → compress to {archive_volume_root}/.../DICOM.tar.zst
   → (NIFTI generation skipped — produce on demand via scripts/dicom/dicom_to_nifti.py)
-  → upsert image_study / image_series (dicom_archive_path populated)
+  → upsert image_study / image_series (dicom_archive_relpath populated)
 ```
 
 At the end of the run, for each successfully compressed series:
@@ -826,3 +826,5 @@ files. It does not purge the entire study subtree: appended imaging may share
 a study with cold sibling series whose indexer paths must survive. Loose-file
 cleanup requires cached metadata counts to match the index and loose files.
 See [partial metadata diagnosis and audit plan](../operations/reconciliation.md#partial-dicomweb-metadata-and-stale-filenames).
+
+At database write time ingestion converts its working host paths to `study_relpath`, `dicom_dir_relpath`, `dicom_archive_relpath` and `nifti_relpath`. Concurrent batches acquire study placement locks before copying files. Existing studies reuse their assigned `archive_volume` on append, retry and overwrite.

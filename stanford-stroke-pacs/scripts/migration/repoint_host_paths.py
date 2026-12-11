@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repoint host-path columns after a cluster port (e.g. macOS -> Linux).
 
-When you restore the ``stanford-stroke`` dump onto a new host, every host-path
+For databases before Alembic 0033. When you restore the ``stanford-stroke`` dump onto a new host, every host-path
 column still carries the *old* host's storage roots. The Web App reads these
 paths natively (warm/evict, NIfTI generation, labelled exports), so they must be
 rewritten to the new roots — keeping the path *tail* byte-identical so that
@@ -55,12 +55,6 @@ from config import (  # noqa: E402
     DICOM_DATA_ROOT,
     STORAGE_MODE,
 )
-
-if len(ARCHIVE_VOLUMES) > 1:
-    # One old prefix -> one new root; per-volume repointing is not implemented
-    # yet (docs/cold_storage/archive_volumes.md).
-    sys.exit("Error: repoint_host_paths.py supports a single archive volume only; "
-             f"configured: {sorted(ARCHIVE_VOLUMES)}")
 
 GREEN, RED, YELLOW, CYAN, BOLD, NC = (
     "\033[0;32m", "\033[0;31m", "\033[1;33m", "\033[0;36m", "\033[1m", "\033[0m"
@@ -201,6 +195,13 @@ def main() -> int:
     conn = get_conn()
     try:
         cur = conn.cursor()
+
+        if _column_exists(cur, "image_study", "study_relpath"):
+            print("This database uses relative imaging paths. Update the mount roots in config.toml.")
+            return 0
+        if len(ARCHIVE_VOLUMES) > 1:
+            print("Repointing legacy absolute paths supports one configured archive volume.", file=sys.stderr)
+            return 1
 
         # --- resolve old roots (explicit or auto-detected) ---
         _section("Old roots")

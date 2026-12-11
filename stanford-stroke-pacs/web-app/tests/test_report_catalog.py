@@ -77,7 +77,7 @@ def test_catalog_roundtrip_and_delete(db_conn, monkeypatch, logged_in_client):
     for _ in range(2):
         catalog.catalog_reports(execute=True)
     with db_conn.cursor() as cur:
-        cur.execute("SELECT storage_source, modality, dicom_dir_path, patient_key FROM image_series WHERE seriesinstanceuid='9.29.1.1'")
+        cur.execute("SELECT storage_source, modality, dicom_dir_relpath, patient_key FROM image_series WHERE seriesinstanceuid='9.29.1.1'")
         assert cur.fetchone() == ("orthanc", "SR", None, "crisp2__SR-CATALOG")
         cur.execute("SELECT modalities FROM image_study WHERE studyinstanceuid='9.29.1'")
         assert cur.fetchone()[0] == ["SR"]
@@ -128,6 +128,7 @@ def test_report_link_selects_sr_and_warms_source_study(
     import routes.studies as studies
     from tests.conftest import insert_patient
 
+    monkeypatch.setattr(studies, "DICOM_DATA_ROOT", tmp_path)
     source = tmp_path / "source"
     source.mkdir()
     (source / "image.dcm").touch()
@@ -135,9 +136,9 @@ def test_report_link_selects_sr_and_warms_source_study(
         insert_patient(cur, "SR-VIEW", "crisp2")
         cur.execute("INSERT INTO image_study (patient_id, studyinstanceuid) VALUES ('SR-VIEW', '9.29.2')")
         cur.execute("""INSERT INTO image_series
-            (patient_id, studyinstanceuid, seriesinstanceuid, modality, storage_source, dicom_dir_path)
+            (patient_id, studyinstanceuid, seriesinstanceuid, modality, storage_source, dicom_dir_relpath)
             VALUES ('SR-VIEW','9.29.2','9.29.2.1','CT','filesystem',%s),
-                   ('SR-VIEW','9.29.2','9.29.2.2','SR','orthanc',NULL)""", (str(source),))
+                   ('SR-VIEW','9.29.2','9.29.2.2','SR','orthanc',NULL)""", (source.name,))
     db_conn.commit()
     monkeypatch.setattr(studies, "STORAGE_MODE", "cold_path_cache")
     cache = MagicMock(return_value={"status": status})

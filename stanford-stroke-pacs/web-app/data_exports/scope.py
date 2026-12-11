@@ -5,8 +5,21 @@ from pglast.stream import RawStream
 
 from data_exports.policy import TABLES, VISIBILITY_VIEW
 
+# Existing saved reports and exported manifests use host paths. Project those
+# names at query time while direct SQL clients use the portable mirror columns.
+HOST_PATHS = {
+    "image_study_labelled": ("study_path",),
+    "image_series_labelled": ("dicom_dir_path", "nifti_path", "dicom_archive_path"),
+}
 
-def scoped_table(table, dataset_literal=None, allowed_literal=None):
+
+def needs_host_paths(source):
+    return any(table in source for table in HOST_PATHS) and (
+        "*" in source or any(name in source for names in HOST_PATHS.values() for name in names)
+    )
+
+
+def scoped_table(table, dataset_literal=None, allowed_literal=None, host_paths=False):
     """dataset_literal must be produced by the reader cursor's mogrify."""
     if table not in TABLES:
         raise ValueError("Choose an available research table")
@@ -37,7 +50,19 @@ def scoped_table(table, dataset_literal=None, allowed_literal=None):
         )
         link = "data_exports_series.seriesinstanceuid = data_exports_row.seriesinstanceuid"
     predicate = f"EXISTS (SELECT 1 FROM {source} WHERE {link} AND {condition})"
-    return f"SELECT * FROM ONLY public.{table} AS data_exports_row WHERE {predicate}"
+    fields = ["data_exports_row.*"]
+    join = ""
+    for name in (HOST_PATHS.get(table, ()) if host_paths else ()):
+        root = "current_setting('ssc.loose_root')"
+        if name == "dicom_archive_path":
+            join = (" LEFT JOIN ONLY public.image_study_labelled AS path_study "
+                    "ON path_study.studyinstanceuid=data_exports_row.studyinstanceuid")
+            root = "(current_setting('ssc.archive_roots')::jsonb ->> path_study.archive_volume)"
+        relpath = name.replace("_path", "_relpath")
+        fields.append(f"{root} || '/' || data_exports_row.{relpath} AS {name}")
+    where = f" WHERE {predicate}" if checks else ""
+    return f"SELECT {', '.join(fields)} FROM ONLY public.{table} AS data_exports_row{join}{where}"
+
 
 
 def apply_dataset_scope(source, dataset_literal=None, allowed_literal=None):
@@ -46,6 +71,8 @@ def apply_dataset_scope(source, dataset_literal=None, allowed_literal=None):
     Validated physical references are public-qualified; CTE references are not.
     Do not revisit generated subqueries, whose joins are fixed module-owned SQL.
     """
+
+    host_paths = needs_host_paths(source)
 
     def rewrite(node):
         if isinstance(node, tuple):
@@ -58,7 +85,7 @@ def apply_dataset_scope(source, dataset_literal=None, allowed_literal=None):
             and node.relname != VISIBILITY_VIEW  # builder join SQL; validate_sql rejects it
         ):
             return ast.RangeSubselect(
-                subquery=parse_sql(scoped_table(node.relname, dataset_literal, allowed_literal))[0].stmt,
+                subquery=parse_sql(scoped_table(node.relname, dataset_literal, allowed_literal, host_paths))[0].stmt,
                 alias=node.alias or ast.Alias(aliasname=node.relname),
             )
         if isinstance(node, ast.ColumnRef) and len(node.fields) >= 3:

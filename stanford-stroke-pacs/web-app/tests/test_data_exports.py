@@ -1068,3 +1068,14 @@ def test_delete_only_finished_exports(data_exports, status):
     database.records("UPDATE data_exports_jobs SET status=%s WHERE id=%s", (status, job["id"]))
     response = client.delete(ROOT + f"/exports/{job['id']}")
     assert response.status_code == (409 if status in ("queued", "running") else 200)
+
+
+def test_saved_manifest_path_columns(data_exports):
+    client, _ = data_exports
+    for cohort in ({}, {"dataset": "crisp2"}):
+        response = client.post(ROOT + "/preview", json={
+            "mode": "sql", "sql": "SELECT dicom_archive_path, dicom_dir_path FROM image_series_labelled",
+            **cohort,
+        })
+        assert response.status_code == 200, response.text
+        assert response.json()["columns"] == ["dicom_archive_path", "dicom_dir_path"]

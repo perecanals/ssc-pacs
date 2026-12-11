@@ -47,13 +47,14 @@ import requests
 
 from archive_volumes import (
     configured_volumes,
+    get_volume,
     require_online,
     status,
     volume_for_path,
-    volume_of_archives,
 )
 from common import table_exists
 from config import DICOM_DATA_ROOT
+from imaging_paths import resolve_imaging_path, resolved_series
 from labelled_table_sync import sync_labelled_rows
 from orthanc_client import (
     ORTHANC_PASS,
@@ -139,7 +140,7 @@ def build_study_deletion_plan(conn, studyinstanceuid: str) -> dict[str, Any] | N
     """
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
-            "SELECT studyinstanceuid, patient_id, patient_key, study_path, "
+            "SELECT studyinstanceuid, patient_id, patient_key, study_relpath, archive_volume, "
             "       studydescription "
             "FROM image_study WHERE studyinstanceuid = %s",
             (studyinstanceuid,),
@@ -148,20 +149,20 @@ def build_study_deletion_plan(conn, studyinstanceuid: str) -> dict[str, Any] | N
         if study is None:
             return None
         cur.execute(
-            "SELECT seriesinstanceuid, dicom_dir_path, dicom_archive_path "
-            "FROM image_series WHERE studyinstanceuid = %s "
+            "SELECT seriesinstanceuid, dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+            "FROM resolved_image_series WHERE studyinstanceuid = %s "
             "ORDER BY seriesnumber NULLS LAST, seriesinstanceuid",
             (studyinstanceuid,),
         )
-        series = [dict(r) for r in cur.fetchall()]
+        series = [resolved_series(r, DICOM_DATA_ROOT) for r in cur.fetchall()]
         series_uids = [s["seriesinstanceuid"] for s in series]
         n_annotations = _count_annotations(cur, studyinstanceuid, series_uids)
 
     patient_id = study["patient_id"]
     # Where the study is (its stored path) — not where the layout would put it:
     # a study whose owner changed after ingestion was not moved.
-    if study["study_path"]:
-        loose_study_dir = Path(study["study_path"])
+    if study["study_relpath"]:
+        loose_study_dir = resolve_imaging_path(DICOM_DATA_ROOT, study["study_relpath"])
     else:
         loose_study_dir = expected_study_dir(
             DICOM_DATA_ROOT, study["patient_key"], patient_id, studyinstanceuid
@@ -170,7 +171,7 @@ def build_study_deletion_plan(conn, studyinstanceuid: str) -> dict[str, Any] | N
     # are on). A study with no archived series may still have a leftover twin
     # on any online volume. Refuse while the study's volume is offline: the DB
     # rows would go and the files stay behind, unreachable.
-    vol = volume_of_archives(s["dicom_archive_path"] for s in series)
+    vol = get_volume(study["archive_volume"]) if study["archive_volume"] else None
     if vol is not None:
         require_online(vol)
         volumes = [vol]
@@ -207,13 +208,14 @@ def build_series_deletion_plan(conn, seriesinstanceuid: str) -> dict[str, Any] |
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
             "SELECT seriesinstanceuid, studyinstanceuid, patient_id, "
-            "       dicom_dir_path, dicom_archive_path, storage_source "
-            "FROM image_series WHERE seriesinstanceuid = %s",
+            "       dicom_dir_relpath, dicom_archive_relpath, archive_volume, storage_source "
+            "FROM resolved_image_series WHERE seriesinstanceuid = %s",
             (seriesinstanceuid,),
         )
         row = cur.fetchone()
         if row is None:
             return None
+        row = resolved_series(row, DICOM_DATA_ROOT)
         n_annotations = _count_annotations(cur, None, [seriesinstanceuid])
 
     patient_id = row["patient_id"]

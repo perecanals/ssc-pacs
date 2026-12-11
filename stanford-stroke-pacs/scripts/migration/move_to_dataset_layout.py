@@ -78,14 +78,14 @@ UNITS = (
 # (table, column, root) — the stored path columns (cf. repoint_host_paths.py).
 LOOSE, ARCHIVE = "loose", "archive"
 SERIES_COLUMNS = (
-    ("image_series", "dicom_dir_path", LOOSE),
-    ("image_series", "nifti_path", LOOSE),
-    ("image_series", "dicom_archive_path", ARCHIVE),
-    ("image_series_labelled", "dicom_dir_path", LOOSE),
-    ("image_series_labelled", "nifti_path", LOOSE),
-    ("image_series_labelled", "dicom_archive_path", ARCHIVE),
+    ("image_series", "dicom_dir_relpath", LOOSE),
+    ("image_series", "nifti_relpath", LOOSE),
+    ("image_series", "dicom_archive_relpath", ARCHIVE),
+    ("image_series_labelled", "dicom_dir_relpath", LOOSE),
+    ("image_series_labelled", "nifti_relpath", LOOSE),
+    ("image_series_labelled", "dicom_archive_relpath", ARCHIVE),
 )
-STUDY_COLUMNS = (("image_study", "study_path"), ("image_study_labelled", "study_path"))
+STUDY_COLUMNS = (("image_study", "study_relpath"), ("image_study_labelled", "study_relpath"))
 
 
 @dataclass(frozen=True)
@@ -107,7 +107,7 @@ class Move:
 # --------------------------------------------------------------------------- #
 def build_plan(cur, data_root: Path, cold_root: Path) -> list[Move]:
     cur.execute(
-        "SELECT studyinstanceuid, patient_key, patient_id, study_path FROM image_study "
+        "SELECT studyinstanceuid, patient_key, patient_id, study_path FROM resolved_image_study "
         "WHERE coalesce(study_path, '') <> '' ORDER BY patient_key, studyinstanceuid"
     )
     moves = []
@@ -232,13 +232,14 @@ def _column_exists(cur, table: str, column: str) -> bool:
     return cur.fetchone() is not None
 
 
-def rewrite_db(cur, moves: list[Move]) -> dict[str, int]:
+def rewrite_db(cur, moves: list[Move], data_root: Path, cold_root: Path) -> dict[str, int]:
     """Rewrite every stored path of the moved studies (caller commits)."""
     cur.execute("CREATE TEMP TABLE layout_moves (uid text PRIMARY KEY, old_loose text, "
                 "new_loose text, old_archive text, new_archive text) ON COMMIT DROP")
     cur.executemany("INSERT INTO layout_moves VALUES (%s, %s, %s, %s, %s)",
-                    [(m.studyinstanceuid, m.old_loose, m.new_loose, m.old_archive,
-                      m.new_archive) for m in moves])
+                    [(m.studyinstanceuid, str(Path(m.old_loose).relative_to(data_root)),
+                      str(Path(m.new_loose).relative_to(data_root)), str(Path(m.old_archive).relative_to(cold_root)),
+                      str(Path(m.new_archive).relative_to(cold_root))) for m in moves])
     counts: dict[str, int] = {}
 
     def prefix_set(col, old, new):
@@ -260,23 +261,14 @@ def rewrite_db(cur, moves: list[Move]) -> dict[str, int]:
         cur.execute(f"UPDATE {table} t SET {set_sql} FROM layout_moves m "
                     f"WHERE t.studyinstanceuid = m.uid AND {where_sql}")
         counts[f"{table}.{column}"] = cur.rowcount
-    if _column_exists(cur, "series_cache_state", "cache_path"):
-        set_sql, where_sql = prefix_set("c.cache_path", "old_loose", "new_loose")
-        cur.execute(
-            "UPDATE series_cache_state c SET "
-            + set_sql.replace("c.cache_path =", "cache_path =", 1)
-            + " FROM image_series s JOIN layout_moves m ON m.uid = s.studyinstanceuid "
-            "WHERE c.seriesinstanceuid = s.seriesinstanceuid AND " + where_sql)
-        counts["series_cache_state.cache_path"] = cur.rowcount
-
     # Audit: no stored path of a moved study still points at its old location.
     cur.execute(
         "SELECT count(*) FROM image_series s JOIN layout_moves m ON m.uid = s.studyinstanceuid "
-        "WHERE left(s.dicom_dir_path, length(m.old_loose) + 1) = m.old_loose || '/' "
-        "   OR left(s.dicom_archive_path, length(m.old_archive) + 1) = m.old_archive || '/'")
+        "WHERE left(s.dicom_dir_relpath, length(m.old_loose) + 1) = m.old_loose || '/' "
+        "   OR left(s.dicom_archive_relpath, length(m.old_archive) + 1) = m.old_archive || '/'")
     left_behind = cur.fetchone()[0]
     cur.execute("SELECT count(*) FROM image_study t JOIN layout_moves m ON m.uid = "
-                "t.studyinstanceuid WHERE t.study_path <> m.new_loose")
+                "t.studyinstanceuid WHERE t.study_relpath <> m.new_loose")
     left_behind += cur.fetchone()[0]
     if left_behind:
         raise RuntimeError(f"{left_behind} stored path(s) of moved studies were not rewritten")
@@ -349,7 +341,7 @@ def execute(conn, db_moves: list[Move], renames: list[tuple[str, str]],
 
         with conn.cursor() as cur:
             cur.execute("SET LOCAL app.audit_user = 'move_to_dataset_layout'")
-            counts = rewrite_db(cur, db_moves) if db_moves else {}
+            counts = rewrite_db(cur, db_moves, data_root, cold_root) if db_moves else {}
         conn.commit()
         journal.write(event="db_committed", counts=counts)
     except BaseException as exc:

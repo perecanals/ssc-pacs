@@ -30,7 +30,7 @@ by default and applies only with `--execute`; interactive prompts have a
 | `dicom/` | DICOM conversion utilities | `dicom_to_nifti.py` |
 | `linux/` | Linux deploy path (systemd units, Postgres cluster) + whole-stack control | `install_systemd.sh`, `provision_postgres.sh`, `stop_stack.sh`, `start_stack.sh` |
 | `macos/` | macOS host tooling (Colima, launchd, disks) + whole-stack control | `colima_start.sh`, `colima_watchdog.sh`, `install_launchd.sh`, `stop_stack.sh`, `start_stack.sh` |
-| `migration/` | Port the stack to a new host; one-off data corrections; the dataset layout move | `repoint_host_paths.py`, `reconcile_migration.py`, `split_merged_patients.py`, `move_to_dataset_layout.py` (+ its in-container helper `indexer_paths.py`) |
+| `migration/` | Port the stack to a new host; one-off data corrections; the dataset layout move | `check_relative_paths.py`, `reconcile_migration.py`, `split_merged_patients.py`, `move_to_dataset_layout.py` (+ its in-container helper `indexer_paths.py`) |
 | `orthanc/` | Compose wrapper, status check | `dc.sh`, `check_status.sh` |
 
 `_lib.sh` holds the shared shell helpers (`STACK_DIR`, `config_get`,
@@ -135,9 +135,8 @@ python scripts/data_integrity/duplicate_series_audit.py --study <UID> --verify-p
 python scripts/data_integrity/duplicate_series_audit.py --verify-pixels --workers 2 --output ../maintenance/duplicate-series/verified
 python scripts/data_integrity/duplicate_series_review.py --report ../maintenance/duplicate-series/verified/report.json --output ../maintenance/duplicate-series/verified/review
 
-# Repoint host paths after a port (dry-run by default; --apply to commit)
-python scripts/migration/repoint_host_paths.py
-python scripts/migration/repoint_host_paths.py --apply
+# Preflight the v3.0 conversion on a pre-0033 database
+python scripts/migration/check_relative_paths.py
 
 # Post-migration reconciliation (run on the target host after a port)
 python scripts/migration/reconcile_migration.py

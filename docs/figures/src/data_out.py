@@ -32,7 +32,7 @@ def glyph(kind, cx, cy, c):
                 f'<circle cx="{cx-7}" cy="{cy}" r="2.2"/></g>')
 
 steps = [("table", "#7e3bb3", "#f3e9fb", "#9b55d0", "Select", ["a cohort with the export", "builder, or SQL with a", "read-only role"], "series_label = 'CTA_1'"),
-         ("list", "#a63c37", "#f8e6e5", "#c8504a", "Manifest", ["stored archive paths and", "labels, exact; the saved", "report is the provenance"], "uid · path · labels"),
+         ("list", "#a63c37", "#f8e6e5", "#c8504a", "Manifest", ["volume, relative path and", "labels. The saved", "report is the provenance"], "volume · path · labels"),
          ("box", "#9a6a12", "#fff3d6", "#e0a21f", "Materialize", ["NIfTI straight from the", "archive, or warm the", "study first"], "tar.zst → .nii.gz"),
          ("net", "#a63c37", "#f8e6e5", "#c8504a", "Analyze", ["statistics or training on", "the cohort; split by", "subject_id"], "cohort → results"),
          ("tag", "#257a4b", "#e3f4ea", "#3cb371", "Write back", ["results become labels", "with their own edit", "policy"], "bulk_set_label_values")]
@@ -61,7 +61,7 @@ b.append(text(20, 358, "archive serves the pixels. Each new analysis is one more
 # the tool for each step
 rows = [("Select", "Data Exports page", "reference/data_exports.md"),
         ("", "read-only SQL from Python", "guides/direct_db_access.md"),
-        ("Manifest", "image_series.dicom_archive_path", "reference/data_stores.md"),
+        ("Manifest", "archive_volume + dicom_archive_relpath", "reference/data_stores.md"),
         ("", "saved reports, export history", "reference/data_exports.md"),
         ("Materialize", "scripts/dicom/dicom_to_nifti.py", "recipes/dicom_processing.md"),
         ("Write back", "scripts/admin/bulk_set_label_values.py", "operations/commands.md"),

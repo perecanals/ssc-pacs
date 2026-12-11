@@ -60,11 +60,11 @@ def main() -> int:
         params.append(args.import_label)
 
     if args.count:
-        q = f"SELECT COUNT(*) FROM image_series WHERE {' AND '.join(where)}"
+        q = f"SELECT COUNT(*) FROM resolved_image_series WHERE {' AND '.join(where)}"
     else:
         q = (
             "SELECT patient_id, studyinstanceuid, seriesinstanceuid, dicom_dir_path "
-            f"FROM image_series WHERE {' AND '.join(where)} "
+            f"FROM resolved_image_series WHERE {' AND '.join(where)} "
             "ORDER BY patient_id, studyinstanceuid, seriesinstanceuid"
         )
 

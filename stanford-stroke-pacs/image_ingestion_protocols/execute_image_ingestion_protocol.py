@@ -30,6 +30,7 @@ from archive_volumes import (  # noqa: E402
     status,
 )
 from dataset_registry import resolve_or_offer_dataset  # noqa: E402
+from imaging_paths import database_path_options, resolved_series
 from linked_view import after_identity_change  # noqa: E402
 
 from config import DICOM_DATA_ROOT, STORAGE_MODE  # noqa: E402
@@ -520,7 +521,7 @@ def _series_targets_from_db(postgres_engine, series_ids):
         cur = raw_conn.cursor()
         cur.execute(
             "SELECT seriesinstanceuid, dicom_dir_path, COALESCE(number_of_slices,0) "
-            "FROM image_series WHERE seriesinstanceuid = ANY(%s) "
+            "FROM resolved_image_series WHERE seriesinstanceuid = ANY(%s) "
             "AND dicom_dir_path IS NOT NULL",
             (list(series_ids),),
         )
@@ -630,14 +631,15 @@ def cleanup_case_loose_dirs(postgres_engine, logger, indexed_series_ids):
     copy to TTL eviction). Row-less = cold and eviction-proof.
     """
     from cleanup_loose_dicoms import clean_series_loose_dir  # noqa: E402
+    from psycopg2.extras import RealDictCursor
 
     raw_conn = postgres_engine.raw_connection()
     try:
-        cur = raw_conn.cursor()
+        cur = raw_conn.cursor(cursor_factory=RealDictCursor)
         cur.execute(
-            "SELECT seriesinstanceuid, dicom_dir_path, dicom_archive_path "
-            "FROM image_series WHERE seriesinstanceuid = ANY(%s) "
-            "AND dicom_dir_path IS NOT NULL",
+            "SELECT seriesinstanceuid, dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+            "FROM resolved_image_series WHERE seriesinstanceuid = ANY(%s) "
+            "AND dicom_dir_relpath IS NOT NULL",
             (list(indexed_series_ids),),
         )
         rows = cur.fetchall()
@@ -649,7 +651,11 @@ def cleanup_case_loose_dirs(postgres_engine, logger, indexed_series_ids):
     skipped = []
     cleaned_uids = []
     kept = []
-    for series_uid, dicom_dir, archive in rows:
+    for record in rows:
+        row = resolved_series(record, DICOM_DATA_ROOT)
+        series_uid = row["seriesinstanceuid"]
+        dicom_dir = row["dicom_dir_path"]
+        archive = row["dicom_archive_path"]
         if not archive:
             skipped.append(f"{series_uid}: no archive (compression failed?)")
             kept.append((series_uid, dicom_dir))
@@ -686,7 +692,7 @@ def _series_dirs_from_db(postgres_engine, series_ids):
         cur = raw_conn.cursor()
         cur.execute(
             "SELECT seriesinstanceuid, dicom_dir_path "
-            "FROM image_series WHERE seriesinstanceuid = ANY(%s) "
+            "FROM resolved_image_series WHERE seriesinstanceuid = ANY(%s) "
             "AND dicom_dir_path IS NOT NULL "
             "AND dicom_archive_path IS NOT NULL AND dicom_archive_path <> ''",
             (list(series_ids),),
@@ -715,14 +721,13 @@ def _stamp_series_cache_state(postgres_engine, logger, hot_rows, cleaned_uids):
             cur.executemany(
                 "INSERT INTO series_cache_state "
                 "    (seriesinstanceuid, status, warmed_at, last_accessed_at, "
-                "     cache_path, error_message, warming_started_at) "
-                "VALUES (%s, 'hot', now(), now(), %s, NULL, NULL) "
+                "     error_message, warming_started_at) "
+                "VALUES (%s, 'hot', now(), now(), NULL, NULL) "
                 "ON CONFLICT (seriesinstanceuid) DO UPDATE "
                 "SET status = 'hot', warmed_at = now(), last_accessed_at = now(), "
-                "    cache_path = EXCLUDED.cache_path, "
                 "    error_message = NULL, warming_started_at = NULL "
                 "WHERE series_cache_state.status <> 'warming'",
-                [(uid, dicom_dir) for uid, dicom_dir in hot_rows],
+                [(uid,) for uid, _ in hot_rows],
             )
         if cleaned_uids:
             cur.execute(
@@ -887,7 +892,8 @@ if __name__ == "__main__":
     DB_PORT = os.getenv("DB_PORT", "5432")
 
     postgres_engine = create_engine(
-        build_db_url(DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, config["database"])
+        build_db_url(DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, config["database"]),
+        connect_args={"options": database_path_options()},
     )
     # Once, before any case: an unregistered dataset would otherwise fail (or,
     # mistyped, misfile) every case of the batch.

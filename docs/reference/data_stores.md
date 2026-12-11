@@ -106,9 +106,9 @@ These tables drive browsing in the Navigator UI:
   - Contains identifiable clinical data. Treat as sensitive: query it in the
     aggregate, and don't page through row values without a reason.
 - **`image_study`** (study-level imaging metadata)
-  - typical fields: `patient_id`, `studyinstanceuid`, `studydescription`, `study_type`, `study_path`, `acquisitiondatetime`, `import_id`, `import_label`
+  - typical fields: `patient_id`, `studyinstanceuid`, `studydescription`, `study_type`, `study_relpath`, `acquisitiondatetime`, `import_id`, `import_label`
   - **ownership** (Alembic `0026`): `patient_key` — the enrollment that owns the study (the first to ingest it; never moved by a re-ingest) — and `subject_id`, that enrollment's person (denormalized identity). `patient_id` stays the DICOM PatientID and on-disk folder name. A study is visible from its owner and its members (`study_member`, below).
-  - **`study_path`**: where the study's loose dir is, `<dicom_data_root>/<owner's slug>/<patient_id>/<StudyUID>` (v2.2; the archive tree mirrors it). It is the source of truth: readers never rebuild it, and a study re-owned by linking keeps it until `move_to_dataset_layout.py` relocates it ([`../operations/dataset_layout.md`](../operations/dataset_layout.md)).
+  - **`study_relpath`**: where the study's loose dir is, `<owner's slug>/<patient_id>/<StudyUID>` (v2.2; the archive tree mirrors it). It is the source of truth: readers never rebuild it, and a study re-owned by linking keeps it until `move_to_dataset_layout.py` relocates it ([`../operations/dataset_layout.md`](../operations/dataset_layout.md)).
   - **`modalities text[]`** (Alembic `0025_study_modalities`): machine-maintained, sorted distinct uppercase modalities from all persisted child series. Whitespace and blank values are removed; NULL means no known modality. Ingestion refreshes it transactionally after upserts (including appends and series reparenting); series deletion refreshes the surviving parent. The API presents this array as the existing `modality` string, e.g. `CT, SR`. Direct SQL series changes must explicitly refresh the rollup with `web-app/study_metadata.py`.
   - storage-size rollups (Alembic `0012`, `double precision`, decimal MB): `compressed_size_mb`, `decompressed_size_mb` — stay NULL until every child series has that size
   - classification: **`study_type`** — machine-derived from `StudyDescription` at ingest, plus `study_type_version` (Alembic `0015`). See [`image_ingestion_protocol.md`](image_ingestion_protocol.md) §How `series_type` and `study_type` are detected
@@ -116,8 +116,8 @@ These tables drive browsing in the Navigator UI:
 - **`image_series`** (series-level imaging metadata)
   - typical fields: `patient_id`, `studyinstanceuid`, `seriesinstanceuid`, `seriesdescription`, `modality`, `acquisitiondatetime`, `acquisitiondatetime_source` (`0016`)
   - ownership: `patient_key`, `subject_id` — always its study's (checked as `ownership_mismatches` by reconciliation)
-  - file pointers: `dicom_dir_path` (`<study_path>/<series desc>/<SeriesUID>/DICOM`), `nifti_path`
-  - optional cold storage: **`dicom_archive_path`** — path to per-series `*.tar.zst` when using `cold_path_cache` mode
+  - file pointers: `dicom_dir_relpath` (`<study_relpath>/<series desc>/<SeriesUID>/DICOM`), `nifti_relpath`
+  - optional cold storage: **`dicom_archive_relpath`** — path to per-series `*.tar.zst` when using `cold_path_cache` mode
   - storage sizes (Alembic `0012`, `double precision`, decimal MB): `compressed_size_mb`, `decompressed_size_mb`
   - classification: **`series_type`** — machine-derived scan family, or NULL when uncertain/excluded; `series_type_rule` explains the decision and `series_type_version` identifies the rules (columns added by Alembic `0015`). The supported families include CT, MR, ASL, processing outputs and DSA; see [`image_ingestion_protocol.md`](image_ingestion_protocol.md) §How `series_type` and `study_type` are detected. Family identity includes diagnostic reconstructions and does not certify image quality.
   - preference rank (Alembic `0015`): **`series_type_rank`** (integer, 1 = the series of that type to use for this enrollment — ranked per owning enrollment since `0028`) and **`series_label`** = `series_type || '_' || series_type_rank`, e.g. `NCCT_1` — the value to *display* and to filter on. NULL exactly when `series_type` is NULL. A window function over the patient's other series, so it is a plain column, not GENERATED; recomputed wholesale by `scripts/admin/reclassify_series_types.py`
@@ -157,9 +157,9 @@ Cold storage / hot cache (when enabled):
 
 - **`series_cache_state`**: per-series warm status and paths for the hot cache. The series is the single source of truth; study/patient warm status is a derived aggregate. Series listings can `LEFT JOIN series_cache_state` to surface warm status. (The former per-study `cache_state` and the dead `orthanc_resource_map` tables were removed by Alembic `0010_series_cache_state`.)
 
-### `image_series.dicom_archive_path`
+### Archive placement
 
-Nullable `TEXT`. Populated by the offline archiver (`scripts/cold_storage/archive_all_series.py`) when series are packed to `*.tar.zst`. Used when `[storage].mode = "cold_path_cache"` in `config.toml`. The absolute path is the source of truth for which **archive volume** (disk) holds the series: the configured volume root containing it (`archive_volumes.volume_for_path`; there is no volume column). All series of a study share one volume — see [archive volumes](../cold_storage/archive_volumes.md).
+`image_series.dicom_archive_relpath` holds a series archive’s path relative to the configured root named by `image_study.archive_volume`. Join through `studyinstanceuid`. The study and loose-series paths are relative to `dicom_data_root`. [Archive volumes](../cold_storage/archive_volumes.md)
 
 ### `series_cache_state`
 
@@ -167,7 +167,6 @@ Nullable `TEXT`. Populated by the offline archiver (`scripts/cold_storage/archiv
 seriesinstanceuid  TEXT PRIMARY KEY
 status             TEXT NOT NULL DEFAULT 'cold'
                    CHECK (status IN ('cold', 'warming', 'hot', 'error', 'queued'))
-cache_path         TEXT            -- the series' dicom_dir_path when warm
 warmed_at          TIMESTAMPTZ
 last_accessed_at   TIMESTAMPTZ
 warming_started_at TIMESTAMPTZ

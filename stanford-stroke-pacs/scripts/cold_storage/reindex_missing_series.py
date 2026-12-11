@@ -44,7 +44,7 @@ def _detect_missing(cur, session, orthanc_url, labels_sql, params, workers):
     """Return [(suid, dir, ninst, label)] for candidate series absent from Orthanc."""
     cur.execute(
         "SELECT seriesinstanceuid, dicom_dir_path, COALESCE(number_of_slices,0), "
-        "import_label FROM image_series "
+        "import_label FROM resolved_image_series "
         "WHERE dicom_dir_path IS NOT NULL " + labels_sql,
         params,
     )

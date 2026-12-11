@@ -47,12 +47,12 @@ def sql_counts(cur) -> dict[str, int]:
     cur.execute("SELECT COUNT(*) FROM image_series")
     total = cur.fetchone()[0]
     cur.execute(
-        "SELECT COUNT(*) FROM image_series WHERE dicom_dir_path IS NOT NULL "
+        "SELECT COUNT(*) FROM resolved_image_series WHERE dicom_dir_path IS NOT NULL "
         "AND trim(dicom_dir_path) <> ''"
     )
     with_path = cur.fetchone()[0]
     cur.execute(
-        "SELECT COUNT(DISTINCT dicom_dir_path) FROM image_series WHERE dicom_dir_path IS NOT NULL "
+        "SELECT COUNT(DISTINCT dicom_dir_path) FROM resolved_image_series WHERE dicom_dir_path IS NOT NULL "
         "AND trim(dicom_dir_path) <> ''"
     )
     distinct_paths = cur.fetchone()[0]
@@ -77,7 +77,7 @@ def sql_prefix_histogram(cur, limit: int = 50) -> list[tuple[str, int]]:
             ELSE '(no leading slash or empty)'
           END AS prefix,
           COUNT(*) AS n
-        FROM image_series
+        FROM resolved_image_series
         WHERE dicom_dir_path IS NOT NULL AND trim(dicom_dir_path) <> ''
         GROUP BY 1
         ORDER BY n DESC
@@ -91,14 +91,14 @@ def sql_prefix_histogram(cur, limit: int = 50) -> list[tuple[str, int]]:
 def fetch_sample_paths(cur, n: int, use_random: bool) -> list[str]:
     if use_random:
         cur.execute(
-            "SELECT dicom_dir_path FROM image_series "
+            "SELECT dicom_dir_path FROM resolved_image_series "
             "WHERE dicom_dir_path IS NOT NULL AND trim(dicom_dir_path) <> '' "
             "ORDER BY random() LIMIT %s",
             (n,),
         )
     else:
         cur.execute(
-            "SELECT dicom_dir_path FROM image_series "
+            "SELECT dicom_dir_path FROM resolved_image_series "
             "WHERE dicom_dir_path IS NOT NULL AND trim(dicom_dir_path) <> '' "
             "ORDER BY seriesinstanceuid LIMIT %s",
             (n,),

@@ -12,7 +12,7 @@ conda activate ssc-pacs
 Paths shown as `<dicom_data_root>` / `<archive_root>` are the
 `[storage]` values from `config.toml` (`<archive_root>` = the root of the
 series' [archive volume](../cold_storage/archive_volumes.md); the stored
-`image_series.dicom_archive_path` is the full path).
+join `image_series.dicom_archive_relpath` to the root for `image_study.archive_volume`).
 
 ---
 
@@ -144,7 +144,7 @@ zstd -dc archive.tar.zst | tar -tf - | wc -l
 ## Triage: series with loose files but no archive
 
 `scripts/cold_storage/list_unarchived_series.py` prints `image_series` rows where
-`dicom_archive_path IS NULL` but `dicom_dir_path IS NOT NULL`. That's
+`dicom_archive_relpath IS NULL` but `dicom_dir_relpath IS NOT NULL`. That's
 the set of series whose compression failed during ingestion (or never
 ran).
 
@@ -169,8 +169,8 @@ the default — add `--execute` to actually compress):
 python scripts/cold_storage/archive_all_series.py --execute --patient <patient-id>
 ```
 
-`scripts/cold_storage/archive_all_series.py` filters by `dicom_dir_path IS NOT NULL` (not by
-`dicom_archive_path IS NULL`), so it will re-attempt every series that has
+`scripts/cold_storage/archive_all_series.py` filters by `dicom_dir_relpath IS NOT NULL` (not by
+`dicom_archive_relpath IS NULL`), so it will re-attempt every series that has
 loose files — safe to rerun even if most already have archives. It skips
 existing archives.
 

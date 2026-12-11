@@ -60,7 +60,10 @@ _admin_dsn = dict(
 )
 
 # Connection params for the *test* database (used by the app under test).
+from imaging_paths import database_path_options
+
 _test_dsn = dict(
+    options=database_path_options(),
     host=os.getenv("DB_HOST", "localhost"),
     port=os.getenv("DB_PORT", "5432"),
     user=os.getenv("DB_USER"),

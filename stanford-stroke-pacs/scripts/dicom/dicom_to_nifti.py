@@ -40,23 +40,25 @@ from dotenv import load_dotenv
 load_dotenv(REPO_ROOT / ".env")
 
 from db import DB_CONFIG  # noqa: E402
+from imaging_paths import resolved_series
 from utils import convert_dicom_to_nifti  # noqa: E402
 
 from cache_manager import _is_series_dir_warm, untar_zst, warm_study  # noqa: E402
+from config import DICOM_DATA_ROOT
 
 
 def lookup_series(series_uid: str) -> dict:
     with psycopg2.connect(**DB_CONFIG) as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT seriesinstanceuid, studyinstanceuid, dicom_dir_path, dicom_archive_path "
-                "FROM image_series WHERE seriesinstanceuid = %s LIMIT 1",
+                "SELECT seriesinstanceuid, studyinstanceuid, dicom_dir_relpath, dicom_archive_relpath, archive_volume "
+                "FROM resolved_image_series WHERE seriesinstanceuid = %s LIMIT 1",
                 (series_uid,),
             )
             row = cur.fetchone()
             if not row:
                 raise SystemExit(f"Series not found in image_series: {series_uid}")
-            return dict(row)
+            return resolved_series(row, DICOM_DATA_ROOT)
 
 
 def default_nifti_out(dicom_dir: Path) -> Path:

@@ -43,10 +43,10 @@ from archive_volumes import (  # noqa: E402
     get_volume,
     status,
     volume_for_path,
-    volume_of_archives,
 )
 from common import subject_for_patient_arg  # noqa: E402
 from db import DB_CONFIG  # noqa: E402
+from imaging_paths import relative_imaging_path
 
 from cache_manager import archive_path_for_series_dir  # noqa: E402
 from config import DICOM_DATA_ROOT  # noqa: E402
@@ -106,19 +106,16 @@ def compress_one_job(args: tuple[str, str, str, str, int]) -> dict[str, Any]:
     return out
 
 
-def fetch_rows(conn, subject_id: str | None, new_study_root: Path) -> list[tuple[str, str, Path]]:
+def fetch_rows(conn, subject_id: str | None, new_study_root: Path, *, pin=False) -> list[tuple[str, str, Path]]:
     """``(series_uid, dicom_dir, archive root)`` per series with a loose dir.
 
     The root is the volume the study's archives already live on, else
-    ``new_study_root``. A study whose archives are outside every volume or span
-    volumes is skipped (reported) rather than re-filed on a guess.
+    ``new_study_root``. On execution pin unassigned studies before dispatching workers.
     """
     q = (
         "SELECT s.seriesinstanceuid, s.dicom_dir_path, s.studyinstanceuid, "
-        "       (SELECT array_agg(o.dicom_archive_path) FROM image_series o "
-        "        WHERE o.studyinstanceuid = s.studyinstanceuid "
-        "          AND coalesce(o.dicom_archive_path, '') <> '') "
-        "FROM image_series s "
+        "       s.archive_volume "
+        "FROM resolved_image_series s "
         "WHERE s.dicom_dir_path IS NOT NULL AND s.dicom_dir_path != ''"
     )
     params: list[Any] = []
@@ -129,22 +126,44 @@ def fetch_rows(conn, subject_id: str | None, new_study_root: Path) -> list[tuple
         cur.execute(q, params)
         raw = cur.fetchall()
     out = []
-    for suid, dpath, study_uid, archives in raw:
-        try:
-            vol = volume_of_archives(archives or [])
-        except ArchiveVolumeError as exc:
-            print(f"  SKIP {suid} (study {study_uid}): {exc}", file=sys.stderr)
-            continue
-        out.append((suid, dpath, vol.root if vol else new_study_root))
+    new_volume = volume_for_path(new_study_root / "DICOM.tar.zst")
+    claimed = {}
+    for suid, dpath, study_uid, name in raw:
+        if pin and name is None and study_uid not in claimed:
+            if new_volume is None:
+                raise ArchiveVolumeError("Archive target is outside configured volumes")
+            with conn.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,33))", (study_uid,))
+                cur.execute("UPDATE image_study SET archive_volume=coalesce(archive_volume,%s) "
+                            "WHERE studyinstanceuid=%s RETURNING archive_volume", (new_volume.name, study_uid))
+                placement = cur.fetchone()
+                if placement is None:
+                    raise ArchiveVolumeError("Study was removed during archive placement")
+                claimed[study_uid] = placement[0]
+                cur.execute("UPDATE image_study_labelled SET archive_volume=%s WHERE studyinstanceuid=%s",
+                            (placement[0], study_uid))
+            conn.commit()
+        assigned = name or claimed.get(study_uid)
+        out.append((suid, dpath, get_volume(assigned).root if assigned else new_study_root))
     return out
 
 
 def update_archive_path(conn, series_uid: str, archive_path: str) -> None:
     with conn.cursor() as cur:
+        volume = volume_for_path(archive_path)
+        if volume is None:
+            raise ArchiveVolumeError("archive outside configured volumes")
+        tail = relative_imaging_path(volume.root, archive_path)
         cur.execute(
-            "UPDATE image_series SET dicom_archive_path = %s WHERE seriesinstanceuid = %s",
-            (archive_path, series_uid),
+            "UPDATE image_series s SET dicom_archive_relpath=%s FROM image_study st "
+            "WHERE s.seriesinstanceuid=%s AND st.studyinstanceuid=s.studyinstanceuid AND st.archive_volume=%s",
+            (tail, series_uid, volume.name),
         )
+        if cur.rowcount != 1:
+            raise ArchiveVolumeError("archive conflicts with study placement")
+        cur.execute("UPDATE image_series_labelled SET dicom_archive_relpath=%s WHERE seriesinstanceuid=%s",
+                    (tail, series_uid))
+
 
 
 def main() -> int:
@@ -192,7 +211,7 @@ def main() -> int:
     conn = psycopg2.connect(**DB_CONFIG)
     try:
         rows = fetch_rows(
-            conn, subject_for_patient_arg(args.patient) if args.patient else None, vol.root
+            conn, subject_for_patient_arg(args.patient) if args.patient else None, vol.root, pin=args.execute
         )
     finally:
         conn.close()
