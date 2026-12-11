@@ -5,15 +5,7 @@ changes (three patches below). Every edit in the source is marked with a `// SSC
 `grep -rn "SSC fork" src/Sources/` to see them all.
 
 Image tag: **`ssc-orthanc:patched-indexer`** (built by `Dockerfile`; plugin version
-`1.1.0`, see `-DORTHANC_PLUGIN_VERSION` in the Dockerfile). Rebuild + deploy:
-
-```bash
-cd orthanc-indexer-patched
-docker build -t ssc-orthanc:patched-indexer .
-cd ../stanford-stroke-pacs
-scripts/orthanc/dc.sh down && scripts/orthanc/dc.sh up -d
-docker logs ssc-orthanc | grep -E "RemoveMissingFiles|on-demand scans|monitor idle"
-```
+`1.1.0`, see `-DORTHANC_PLUGIN_VERSION` in the Dockerfile). See the [qualification and rollback procedure](../docs/operations/upgrading_dependencies.md#qualify-ohif-and-orthanc-independently) before deployment.
 
 Both patches touch only `src/Sources/Plugin.cpp` and `src/Sources/IndexerDatabase.{h,cpp}`
 (no new files, no CMake change).
@@ -131,8 +123,4 @@ comments, nested sequence fields, QIDO, full metadata, original bytes and frames
 It never connects to production databases or storage. `--expect-bug` demonstrates
 the failure against an unpatched image.
 
-For deployment, retain the current image under a rollback tag, build the replacement,
-then run `scripts/orthanc/dc.sh up -d --force-recreate orthanc` from the stack root.
-Check `/system` and the affected study's `/dicom-web/studies/{StudyUID}/series`,
-then reopen OHIF. Rollback is retagging the retained image as
-`ssc-orthanc:patched-indexer` and recreating Orthanc again. No schema migration.
+For server changes, follow the database **and** storage restore procedure in the upgrade runbook. The earlier DICOMweb-only patch did not change the Orthanc database revision.

@@ -24,7 +24,7 @@ One **Orthanc** container (`ssc-orthanc`), one native-host **Web App** service o
 | Direct read-only DB access from Python (collaborators, pandas/SQLAlchemy) | [`guides/direct_db_access.md`](guides/direct_db_access.md) |
 | Port the stack to a new host (cluster + Orthanc, no reindex) | [`operations/cluster_migration.md`](operations/cluster_migration.md) |
 | Day-2 commands | [`operations/commands.md`](operations/commands.md) |
-| Upgrading dependencies (pinned packages) | [`operations/upgrading_dependencies.md`](operations/upgrading_dependencies.md) |
+| Upgrading dependencies, staged OHIF/Orthanc qualification and rollback | [`operations/upgrading_dependencies.md`](operations/upgrading_dependencies.md) |
 | Schema migrations (Alembic, `stanford-stroke` DB) | [`operations/schema_migrations.md`](operations/schema_migrations.md) |
 | PostgreSQL provisioning (cluster OS user, version floor, `provision_postgres.sh`) | [`operations/postgres_provisioning.md`](operations/postgres_provisioning.md) |
 | Secret rotation (JWT, Orthanc admin, DB) | [`operations/secret_rotation.md`](operations/secret_rotation.md) |

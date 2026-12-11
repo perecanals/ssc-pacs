@@ -1,0 +1,5 @@
+# PATCHED_BASE must identify a retained local tag for the exact running SSC image.
+ARG PATCHED_BASE
+FROM orthancteam/orthanc@sha256:9663604166fd6ba9b9e054b7a92d12945f14e1b8367725cd3c63e806901b8b4e AS official
+FROM ${PATCHED_BASE}
+COPY --from=official /usr/share/orthanc/plugins-available/libOrthancOHIF.so /usr/share/orthanc/plugins-available/libOrthancOHIF.so

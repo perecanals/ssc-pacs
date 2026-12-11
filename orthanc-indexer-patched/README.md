@@ -32,11 +32,11 @@ during the build.
 
 ```bash
 cd orthanc-indexer-patched
-docker build -t ssc-orthanc:patched-indexer .
+docker build -t ssc-orthanc:indexer-build-check .
 ```
 
-The output image is tagged `ssc-orthanc:patched-indexer`. Check its current size
-with `docker image inspect ssc-orthanc:patched-indexer --format '{{.Size}}'`.
+The build-check image has a separate local tag. Check its current size
+with `docker image inspect ssc-orthanc:indexer-build-check --format '{{.Size}}'`.
 
 **ABI note:** the builder base must match the runtime image's OS, because
 the plugin dynamically links against `libjsoncpp`, `libboost_*`, etc. If you
@@ -49,33 +49,9 @@ docker run --rm --entrypoint cat orthancteam/orthanc:latest /etc/os-release
 
 ---
 
-## Deploy
+## Upgrade and deploy
 
-1. In `stanford-stroke-pacs/docker-compose.yml`, the Orthanc service's `image:`
-   line points to `ssc-orthanc:patched-indexer`.
-2. In `stanford-stroke-pacs/orthanc.json`, the `Indexer` block must set:
-   ```json
-   "Indexer": {
-     "Enable": true,
-     "Folders": [],
-     "Interval": 60,
-     "RemoveMissingFiles": false,
-     "ScanRoots": ["/dicom-data"]
-   }
-   ```
-   (`Folders: []` = no continuous scan; new data is registered via scoped
-   `POST /indexer/scan` calls under `ScanRoots`. A legacy deployment that wants
-   the upstream continuous scan sets `Folders: ["/dicom-data"]` instead.)
-3. Restart Orthanc: `cd stanford-stroke-pacs && scripts/orthanc/dc.sh down && scripts/orthanc/dc.sh up -d`
-   (use the wrapper, not bare `docker compose` — it resolves the DICOM mount from `config.toml`)
-4. Verify the patch is active: `docker logs ssc-orthanc | grep RemoveMissingFiles`
-   — you should see the startup banner:
-   ```
-   Indexer plugin: RemoveMissingFiles=false — files missing from disk
-     will be KEPT in Orthanc's index (cold-storage mode)
-   ```
-
----
+Follow the [OHIF and Orthanc qualification runbook](../docs/operations/upgrading_dependencies.md#qualify-ohif-and-orthanc-independently) for retained image tags, synthetic staging, acceptance checks, backup and promotion. The stable-plugin viewer candidate uses `Dockerfile.ohif`; the separate server candidate uses `build-server-candidate.sh`. The running cold-storage configuration requires an idle continuous monitor, scoped scans and `RemoveMissingFiles: false`.
 
 ## Portability
 
