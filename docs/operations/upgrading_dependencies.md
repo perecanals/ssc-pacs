@@ -153,4 +153,6 @@ Both candidate images passed the QIDO, metadata, original-file and frame checks 
 
 For future drills, after saving SR and SEG run `python "$repo/orthanc-indexer-patched/staging/verify_objects.py" "$stage" --record` before backup. Omit `--record` after restore or a cache cycle to compare every instance against that inventory.
 
-Promotion remains pending workstation acceptance of trackpad, physical second-screen placement, small dialogs and restored SEG overlay, and a timed full-size rehearsal with a coordinated recovery set and verified copies of installed configuration. A synthetic restore establishes the sequence and file integrity for those fixtures. It does not establish production restore time.
+On December 11, the workstation reviewer confirmed that trackpad scrolling, second-screen placement, dialogs in the preview pane and the restored SEG overlay worked. The viewer-only candidate passed workstation acceptance. Before the viewer maintenance window, verify the protected configuration backup and retained image artifact. Production still ran the retained image at sign-off.
+
+The separate Orthanc server upgrade awaits a timed full-size migration and restore rehearsal using a coordinated index and storage backup pair.
