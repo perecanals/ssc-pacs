@@ -97,10 +97,15 @@ RUN cmake /tmp/OrthancDicomWeb-${DICOMWEB_VERSION} \
 #   docker image inspect orthancteam/orthanc:<tag> --format '{{index .RepoDigests 0}}'
 # and supply its digest as RUNTIME_IMAGE. Also update the builder Ubuntu version
 # (currently 25.10) if the base OS changes.
-FROM ${RUNTIME_IMAGE}
+FROM ${RUNTIME_IMAGE} AS patched-core
 
 COPY --from=builder /build/libOrthancIndexer.so \
      /usr/share/orthanc/plugins/libOrthancIndexer.so
 
 COPY --from=dicomweb-builder /dicomweb-build/libOrthancDicomWeb.so \
      /usr/share/orthanc/plugins-available/libOrthancDicomWeb.so
+
+# Fresh installs use the same official OHIF 1.8 (viewer 3.12.0) donor as Dockerfile.ohif.
+FROM orthancteam/orthanc@sha256:9663604166fd6ba9b9e054b7a92d12945f14e1b8367725cd3c63e806901b8b4e AS viewer
+FROM patched-core
+COPY --from=viewer /usr/share/orthanc/plugins-available/libOrthancOHIF.so /usr/share/orthanc/plugins-available/libOrthancOHIF.so

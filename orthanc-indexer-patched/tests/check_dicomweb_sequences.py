@@ -59,13 +59,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image', required=True)
     parser.add_argument('--expect-bug', action='store_true')
+    parser.add_argument('--expect-ohif-plugin', metavar='VERSION',
+                        help='Also load the bundled OHIF plugin and check the viewer entry page')
     args = parser.parse_args()
     name = 'ssc-qido-test-' + uuid.uuid4().hex[:12]
     with tempfile.TemporaryDirectory(prefix='ssc-qido-test-') as temp:
         config = pathlib.Path(temp) / 'orthanc.json'
+        plugins = ['/usr/share/orthanc/plugins-available/libOrthancDicomWeb.so']
+        if args.expect_ohif_plugin:
+            plugins.append('/usr/share/orthanc/plugins-available/libOrthancOHIF.so')
         config.write_text(json.dumps({
             'StorageDirectory': '/tmp/orthanc-test',
-            'Plugins': ['/usr/share/orthanc/plugins-available/libOrthancDicomWeb.so'],
+            'Plugins': plugins,
+            'OHIF': {'DataSource': 'dicom-web', 'RouterBasename': '/ohif'},
             'AuthenticationEnabled': False, 'RemoteAccessAllowed': True,
             'DicomServerEnabled': False, 'HttpPort': 8042,
             'DicomWeb': {'Enable': True, 'Root': '/dicom-web/'},
@@ -89,6 +95,14 @@ def main():
                 time.sleep(.1)
             else:
                 raise RuntimeError('Disposable Orthanc failed to start')
+            if args.expect_ohif_plugin:
+                plugin = session.get(base + '/plugins/ohif', timeout=5)
+                plugin.raise_for_status()
+                assert plugin.json()['Version'] == args.expect_ohif_plugin, plugin.json()['Version']
+                viewer = session.get(base + '/ohif/viewer', timeout=5)
+                viewer.raise_for_status()
+                assert '</html>' in viewer.text.lower()
+                print(f'Passed OHIF plugin {args.expect_ohif_plugin} and viewer entry page')
             for comment in ['short comment', '', 'long comment ' * 60]:
                 study = generate_uid()
                 ds, data = fixture(study, comment)

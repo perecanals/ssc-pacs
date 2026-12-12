@@ -28,11 +28,12 @@ Upstream source: `hg clone https://orthanc.uclouvain.be/hg/orthanc-indexer/`
 The Dockerfile compiles the Folder Indexer and patched DICOMweb 1.22 in Ubuntu
 25.10 build stages, then layers both plugins onto the digest-pinned Orthanc image.
 The DICOMweb source archive is checksum-verified and its upstream unit tests run
-during the build.
+during the build. The default final stage includes official OHIF plugin 1.8 (viewer 3.12.0).
 
 ```bash
 cd orthanc-indexer-patched
 docker build -t ssc-orthanc:indexer-build-check .
+python tests/check_dicomweb_sequences.py --image ssc-orthanc:indexer-build-check --expect-ohif-plugin 1.8
 ```
 
 The build-check image has a separate local tag. Check its current size

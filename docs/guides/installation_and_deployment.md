@@ -349,7 +349,7 @@ found". From the checkout root:
 
 ```bash
 cd orthanc-indexer-patched
-docker build -t ssc-orthanc:patched-indexer .    # see its README.md for platform notes
+docker build -t ssc-orthanc:patched-indexer .    # includes the pinned official OHIF 3.12.0 viewer
 ```
 
 Then, from the stack root:

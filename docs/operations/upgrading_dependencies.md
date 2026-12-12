@@ -85,7 +85,7 @@ docker tag "$image_id" "$retained"
 docker build --build-arg PATCHED_BASE="$retained" -t "$viewer" - < orthanc-indexer-patched/Dockerfile.ohif
 ```
 
-The viewer recipe copies the official 1.8 plugin (OHIF 3.12.0) from the pinned 26.4.0 image onto the retained base. Use a new candidate tag for each new donor. Keep production Compose on its existing image during qualification. For the separate 1.13.1 server qualification, run `orthanc-indexer-patched/build-server-candidate.sh`. It builds the vendored indexer and checksum-verified DICOMweb 1.24 with the long-text patch. Verify the loaded indexer version and exercise its behavior. A successful build alone cannot establish compatibility.
+The viewer recipe copies the official 1.8 plugin (OHIF 3.12.0) from the pinned 26.4.0 image onto the retained base. Use a new candidate tag for each new donor. When promoting a viewer, pin the same tested donor in the default fresh-install Dockerfile and run the synthetic image check with `--expect-ohif-plugin` and the released plugin version. Keep production Compose on its existing image during qualification. For the separate 1.13.1 server qualification, run `orthanc-indexer-patched/build-server-candidate.sh`. It builds the vendored indexer and checksum-verified DICOMweb 1.24 with the long-text patch. Verify the loaded indexer version and exercise its behavior. A successful build alone cannot establish compatibility.
 
 ### Start the isolated rehearsal
 
@@ -155,6 +155,6 @@ For future drills, after saving SR and SEG run `python "$repo/orthanc-indexer-pa
 
 On December 11, the workstation reviewer confirmed that trackpad scrolling, second-screen placement, dialogs in the preview pane and the restored SEG overlay worked. The viewer-only candidate passed workstation acceptance. During the December 11 maintenance window the operator verified the protected configuration archives, reloaded the saved baseline image, and promoted viewer image `fb5bb4df8440` to `ssc-orthanc:patched-indexer`. Production checks confirmed the mounted volumes, configuration, index counts, sampled CT frame and SR bytes, viewer assets, web app health and authentication requirement. The rollback tag is `ssc-orthanc:retained-fdb1b06b61db`. Host-local recovery files are under `~/.local/state/ssc-pacs/viewer-rollbacks/20261212T004943Z/` for the deployment account.
 
-For a fresh build of this release, build the patched core first and then apply `Dockerfile.ohif` to that base. Qualify the rebuilt image before deploying it. For exact baseline recovery, use the saved rollback image.
+On current main, the standard fresh-install Docker build includes OHIF 3.12.0. At the original v3.1 tag, build the patched core first and then apply `Dockerfile.ohif` to that base. Qualify the rebuilt image before deploying it. For exact baseline recovery, use the saved rollback image.
 
 The separate Orthanc server upgrade awaits a timed full-size migration and restore rehearsal using a coordinated index and storage backup pair.
