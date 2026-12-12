@@ -141,7 +141,7 @@ For application packages, revert the pin and lockfile together, rebuild the prev
 
 ## Qualification record · 2026-12-11
 
-Status: staging only. The rehearsal used generated CT studies, new PostgreSQL data and Docker volumes, and local Chrome. Production remained on its retained baseline.
+The rehearsal used generated CT studies, new PostgreSQL data and Docker volumes, and local Chrome. The viewer-only candidate subsequently entered production as v3.1.
 
 | Local artifact | Image ID (prefix) | Observations |
 |---|---|---|
@@ -153,6 +153,8 @@ Both candidate images passed the QIDO, metadata, original-file and frame checks 
 
 For future drills, after saving SR and SEG run `python "$repo/orthanc-indexer-patched/staging/verify_objects.py" "$stage" --record` before backup. Omit `--record` after restore or a cache cycle to compare every instance against that inventory.
 
-On December 11, the workstation reviewer confirmed that trackpad scrolling, second-screen placement, dialogs in the preview pane and the restored SEG overlay worked. The viewer-only candidate passed workstation acceptance. Before the viewer maintenance window, verify the protected configuration backup and retained image artifact. Production still ran the retained image at sign-off.
+On December 11, the workstation reviewer confirmed that trackpad scrolling, second-screen placement, dialogs in the preview pane and the restored SEG overlay worked. The viewer-only candidate passed workstation acceptance. During the December 11 maintenance window the operator verified the protected configuration archives, reloaded the saved baseline image, and promoted viewer image `fb5bb4df8440` to `ssc-orthanc:patched-indexer`. Production checks confirmed the mounted volumes, configuration, index counts, sampled CT frame and SR bytes, viewer assets, web app health and authentication requirement. The rollback tag is `ssc-orthanc:retained-fdb1b06b61db`. Host-local recovery files are under `~/.local/state/ssc-pacs/viewer-rollbacks/20261212T004943Z/` for the deployment account.
+
+For a fresh build of this release, build the patched core first and then apply `Dockerfile.ohif` to that base. Qualify the rebuilt image before deploying it. For exact baseline recovery, use the saved rollback image.
 
 The separate Orthanc server upgrade awaits a timed full-size migration and restore rehearsal using a coordinated index and storage backup pair.

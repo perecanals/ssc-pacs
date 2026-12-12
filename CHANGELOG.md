@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.1 — 2026-12-11
+
+The PACS viewer now runs OHIF 3.12.0 through the official Orthanc OHIF plugin 1.8. Orthanc remains at 1.12.10 with the existing SSC indexing and DICOMweb patches.
+This viewer-only release requires no database migration. See the [deployed image and rollback record](docs/operations/upgrading_dependencies.md#qualification-record--2026-12-11).
+
 ## v3.0 — 2026-12-11
 
 Imaging locations are portable across mounts. Studies record their archive volume and series store root-relative paths.
